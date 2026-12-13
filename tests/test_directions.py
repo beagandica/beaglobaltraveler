@@ -33,13 +33,37 @@ EXPECTED_SKIPPED: dict[str, set[str]] = {
     "mauritius-guide.html": {
         "Dholl Puri Street Vendors", "Gateaux Piments Vendors", "Catamaran Cruise",
     },
-    "mexico-city-guide.html": {"Tacos El Califa de Leon", "El Hidalguense"},
+    "mexico-city-guide.html": {"El Hidalguense"},
     "new-york-guide.html": {"Xi'an Famous Foods"},
     "paris-guide.html": {"Seine River Cruise"},
     "reykjavik-guide.html": {"Golden Circle", "Northern Lights"},
     "seoul-guide.html": {"Isaac Toast", "DMZ / JSA Day Trip 판문점"},
     "seychelles-guide.html": {"La Digue Bike Tour", "Giant Tortoise Sanctuary"},
     "sydney-guide.html": {"Bondi to Coogee Coastal Walk", "Blue Mountains Day Trip"},
+}
+
+# Different recommendations that share one exact pin, so the pin is ambiguous.
+SHARED_PIN: dict[str, set[str]] = {
+    "bora-bora-guide.html": {"Roulotte Matira", "Matira Beach"},
+    "bucheon-guide.html": {
+        "Sangdong Lake Park Cafes", "Sangdong Lake Park (상동호수공원)",
+        "Cafe Manha (카페 만하)", "Korea Manhwa Museum (한국만화박물관)",
+    },
+    "dubai-guide.html": {"Burj Khalifa"},
+    "istanbul-guide.html": {"Pandeli", "Spice Bazaar (Misir Carsisi)"},
+    "lisbon-guide.html": {"Landeau Chocolate", "LX Factory"},
+    "mauritius-guide.html": {
+        "Port Louis Central Market (Bazaar)", "La Bonne Chute", "Seven Coloured Earths",
+        "Rhumerie de Chamarel Restaurant", "Rhumerie de Chamarel",
+        "Le Morne Brabant", "Underwater Waterfall (Aerial View)",
+    },
+    "mexico-city-guide.html": {"Tacos El Califa de Leon", "Zocalo (Plaza de la Constitucion)"},
+    "seychelles-guide.html": {
+        "Marie Antoinette Restaurant", "Victoria Market",
+        "La Plage", "Beau Vallon Night Market", "Sunset at Beau Vallon",
+    },
+    "singapore-guide.html": {"Zam Zam", "Sultan Mosque"},
+    "tokyo-guide.html": {"Sushi Dai", "Tsukiji/Toyosu Fish Market"},
 }
 
 READ_CARDS = """(cards) => cards.map(card => {
@@ -224,6 +248,37 @@ def test_missing_or_ambiguous_location_has_no_link(seoul: Page, item: dict[str, 
     assert result == [None, None, None]
 
 
+@pytest.mark.parametrize(
+    ("other", "linked"),
+    [
+        ({"name": "Night Market", "lat": 41.0165, "lng": 28.9701}, False),
+        ({"name": "Night <b>Market</b>", "lat": 41.0165, "lng": 28.9701}, False),
+        ({"name": "Spice Bazaar", "lat": 41.0165, "lng": 28.9701}, True),
+        ({"name": "Spice <b>Bazaar</b>", "lat": 41.0165, "lng": 28.9701}, True),
+        ({"name": "Night Market", "lat": 41.0165, "lng": 28.97011}, True),
+        ({"name": "Night Market", "address": "Somewhere"}, True),
+    ],
+)
+def test_shared_pin_is_ambiguous(seoul: Page, other: dict[str, Any], linked: bool) -> None:
+    """Drop the link when a different recommendation uses the exact same pin.
+
+    Args:
+        seoul: The loaded Seoul guide.
+        other: Another recommendation in the same guide.
+        linked: Whether the first recommendation should keep its link.
+    Returns:
+        None.
+    """
+    item = {"name": "Spice Bazaar", "lat": 41.0165, "lng": 28.9701}
+    hrefs = _evaluate(seoul, """([item, other]) => {
+        const items = [item, other];
+        return [TravelDirections.directionsUrl(item, items),
+            TravelDirections.directionsUrl(other, items)];
+    }""", [item, other])
+    assert [href is not None for href in hrefs] == [linked, linked]
+    assert hrefs[0] is None or _destination(hrefs[0]) == "41.0165,28.9701"
+
+
 @pytest.mark.parametrize("filename", GUIDES)
 def test_guide_cards_link_to_their_own_pins(page: Page, website_url: str, filename: str) -> None:
     """Give every clear recommendation one link to its own map pin.
@@ -242,7 +297,7 @@ def test_guide_cards_link_to_their_own_pins(page: Page, website_url: str, filena
     cards = page.locator(CARDS).evaluate_all(READ_CARDS)
     assert len(cards) == page.evaluate("foodData.length + landmarkData.length")
     skipped = {card["name"] for card in cards if not card["links"]}
-    assert skipped == EXPECTED_SKIPPED.get(filename, set())
+    assert skipped == EXPECTED_SKIPPED.get(filename, set()) | SHARED_PIN.get(filename, set())
     for card in (card for card in cards if card["links"]):
         _assert_link_attributes(card)
         _assert_points_to(card["href"], pins[card["name"]])
@@ -261,10 +316,12 @@ def test_guide_cards_link_to_their_own_pins(page: Page, website_url: str, filena
         ("paris-guide.html", "Seine River Cruise", False),
         ("new-york-guide.html", "Katz's Delicatessen", True),
         ("singapore-guide.html", "Maxwell Food Centre", True),
-        ("tokyo-guide.html", "Sushi Dai", True),
-        ("dubai-guide.html", "Burj Khalifa", True),
-        ("mauritius-guide.html", "Rhumerie de Chamarel Restaurant", True),
-        ("mauritius-guide.html", "Rhumerie de Chamarel", True),
+        ("tokyo-guide.html", "Senso-ji Temple", True),
+        ("tokyo-guide.html", "Sushi Dai", False),
+        ("dubai-guide.html", "Gold Souk", True),
+        ("dubai-guide.html", "Burj Khalifa", False),
+        ("mauritius-guide.html", "Rhumerie de Chamarel Restaurant", False),
+        ("mauritius-guide.html", "Rhumerie de Chamarel", False),
     ],
 )
 def test_map_popup_links(page: Page, website_url: str, filename: str, name: str, linked: bool) -> None:
@@ -325,7 +382,7 @@ def test_tokyo_filter_rerender_keeps_links(page: Page, website_url: str) -> None
     expect(cards).to_have_count(2)
     expect(cards.locator("a.directions-link")).to_have_count(2)
     page.locator("#food-filters .filter-btn", has_text=ALL).click()
-    expect(cards.locator("a.directions-link")).to_have_count(10)
+    expect(cards.locator("a.directions-link")).to_have_count(9)
 
 
 def test_budget_filter_hides_links_with_cards(seoul: Page) -> None:

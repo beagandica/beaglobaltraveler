@@ -8,6 +8,7 @@
  * - it has valid lat/lng (preferred) or an address field,
  * - its area (hood) does not say it is in many places or on a route,
  * - its name does not say it is a moving tour, cruise or day trip,
+ * - no different food or landmark item in the guide uses the exact same pin,
  * - the guide did not set directions: false on the item.
  */
 var TravelDirections = (function() {
@@ -19,9 +20,23 @@ var TravelDirections = (function() {
         return typeof value === 'number' && isFinite(value) && Math.abs(value) <= limit;
     }
 
-    function destinationFor(item) {
+    /* Two different places on one pin means at least one pin is a placeholder. */
+    function sharesPin(item, items) {
+        if (!isCoordinate(item.lat, 90) || !isCoordinate(item.lng, 180)) return false;
+        for (var i = 0; i < (items || []).length; i++) {
+            var other = items[i];
+            if (other && other !== item && other.lat === item.lat && other.lng === item.lng &&
+                    plainText(other.name) !== plainText(item.name)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function destinationFor(item, items) {
         if (!item || item.directions === false) return null;
         if (MANY_PLACES.test(item.hood || '') || NOT_ONE_PLACE.test(item.name || '')) return null;
+        if (sharesPin(item, items)) return null;
         if (isCoordinate(item.lat, 90) && isCoordinate(item.lng, 180) && (item.lat !== 0 || item.lng !== 0)) {
             return item.lat + ',' + item.lng;
         }
@@ -29,8 +44,8 @@ var TravelDirections = (function() {
         return null;
     }
 
-    function directionsUrl(item) {
-        var destination = destinationFor(item);
+    function directionsUrl(item, items) {
+        var destination = destinationFor(item, items);
         if (!destination) return null;
         return BASE_URL + '&destination=' + encodeURIComponent(destination);
     }
@@ -40,8 +55,8 @@ var TravelDirections = (function() {
         return doc.body.textContent.replace(/\s+/g, ' ').trim();
     }
 
-    function createLink(item) {
-        var url = directionsUrl(item);
+    function createLink(item, items) {
+        var url = directionsUrl(item, items);
         if (!url) return null;
         var name = plainText(item.name);
         var link = document.createElement('a');
@@ -75,7 +90,7 @@ var TravelDirections = (function() {
         for (var i = 0; i < cards.length; i++) {
             var nameEl = cards[i].querySelector('.card-name');
             if (!nameEl || cards[i].querySelector('.directions-link')) continue;
-            var link = createLink(findByName(items, plainText(nameEl.textContent)));
+            var link = createLink(findByName(items, plainText(nameEl.textContent)), items);
             if (link) cards[i].appendChild(link);
         }
     }
@@ -112,7 +127,8 @@ var TravelDirections = (function() {
         var popup = event.popup;
         if (!popup || popup._directionsChecked) return;
         popup._directionsChecked = true;
-        var link = createLink(itemForPopup(popup, guideItems()));
+        var items = guideItems();
+        var link = createLink(itemForPopup(popup, items), items);
         if (!link) return;
         var wrapper = document.createElement('div');
         wrapper.className = 'directions-popup';

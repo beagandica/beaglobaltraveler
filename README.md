@@ -54,7 +54,7 @@ Open any guide in `docs/` (for example `docs/seoul-guide.html` or `docs/bali-gui
 - 🗺️ Map with pins for every recommendation
 - 🍜 Food cards with budget filters
 - 🏛️ Landmark cards with time estimates
-- 🧭 "Get directions" links on food and landmark cards and map popups that open Google Maps (no link for chains, tours or day trips)
+- 🧭 "Get directions" links on food and landmark cards and map popups that open Google Maps (no link for chains, tours, day trips or places that share a pin)
 - 🌙 Nightlife section
 - 📅 2-day visual itinerary timeline
 - 💬 Korean survival phrases
