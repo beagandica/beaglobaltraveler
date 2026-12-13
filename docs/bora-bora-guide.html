@@ -474,6 +474,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="map.js"></script>
+<script src="directions.js"></script>
 <script>
 // ============================================================
 // DATA
@@ -495,13 +496,13 @@ const landmarkData = [
     { name: "Lagoon Snorkeling Tour", cat: "Nature", hood: "Lagoon", budget: "$$", time: "Half day", desc: "Boat tour with stops at coral gardens, shark and ray feeding, and swimming in impossibly blue water.", lat: -16.5100, lng: -151.7350, emoji: "🤿" },
     { name: "Mount Otemanu", cat: "Views", hood: "Central", budget: "Free (view)", time: "N/A", desc: "The extinct volcanic peak that dominates the island. You can't climb to the top, but it's the backdrop to everything.", lat: -16.4975, lng: -151.7485, emoji: "🌋" },
     { name: "Matira Beach", cat: "Beach", hood: "Matira", budget: "Free", time: "2-4 hours", desc: "The only public beach and arguably the most beautiful in the South Pacific. White sand, gentle lagoon, palm trees.", lat: -16.5275, lng: -151.7275, emoji: "🏖️" },
-    { name: "Shark and Ray Snorkel", cat: "Adventure", hood: "Lagoon", budget: "$$", time: "2-3 hours", desc: "Swim with blacktip reef sharks and stingrays in shallow lagoon water. Guides ensure safety. Unforgettable.", lat: -16.5050, lng: -151.7400, emoji: "🦈" },
+    { name: "Shark and Ray Snorkel", cat: "Adventure", hood: "Lagoon", budget: "$$", time: "2-3 hours", desc: "Swim with blacktip reef sharks and stingrays in shallow lagoon water. Guides ensure safety. Unforgettable.", lat: -16.5050, lng: -151.7400, directions: false, emoji: "🦈" },
     { name: "Jet Ski Lagoon Tour", cat: "Adventure", hood: "Lagoon", budget: "$$$", time: "2 hours", desc: "Circle the island by jet ski with stops for snorkeling. The most thrilling way to see the lagoon.", lat: -16.5100, lng: -151.7300, emoji: "🚤" },
     { name: "Coral Gardens", cat: "Nature", hood: "East side", budget: "$$", time: "1-2 hours", desc: "Shallow coral reef teeming with tropical fish. Some of the best snorkeling in the South Pacific.", lat: -16.5175, lng: -151.7200, emoji: "🐠" },
     { name: "Marae Temples", cat: "Culture", hood: "Faanui", budget: "Free", time: "1 hour", desc: "Ancient Polynesian temple platforms. Quiet, spiritual, and a reminder of Bora Bora before the resorts.", lat: -16.4850, lng: -151.7500, emoji: "🏛️" },
     { name: "Moorea Day Trip", cat: "Day trip", hood: "Moorea", budget: "$$$", time: "Full day", desc: "Fly or ferry to Moorea for hiking, snorkeling with rays, and pineapple tasting. More rugged than Bora Bora.", lat: -17.5348, lng: -149.8322, emoji: "🏔️" },
     { name: "Sunset Cruise", cat: "Scenic", hood: "Lagoon", budget: "$$-$$$", time: "2 hours", desc: "Champagne catamaran cruise as the sun sets behind Mount Otemanu. Peak romance.", lat: -16.5100, lng: -151.7400, emoji: "🌅" },
-    { name: "Scuba Diving", cat: "Adventure", hood: "Outer reef", budget: "$$$", time: "Half day", desc: "Manta rays, reef sharks, Napoleon wrasse, and vibrant coral. Multiple dive operators on the island.", lat: -16.5200, lng: -151.7150, emoji: "🐙" }
+    { name: "Scuba Diving", cat: "Adventure", hood: "Outer reef", budget: "$$$", time: "Half day", desc: "Manta rays, reef sharks, Napoleon wrasse, and vibrant coral. Multiple dive operators on the island.", lat: -16.5200, lng: -151.7150, directions: false, emoji: "🐙" }
 ];
 
 const nightlifeData = [
@@ -553,7 +554,7 @@ function addMarkers(data, color, group) {
             iconSize: [28, 28],
             className: ''
         });
-        L.marker([item.lat, item.lng], { icon })
+        L.marker([item.lat, item.lng], { icon, directionsItem: item })
             .bindPopup(`
                 <div style="font-family:Segoe UI,sans-serif;min-width:200px">
                     <b style="font-size:14px">${item.emoji} ${item.name}</b><br>

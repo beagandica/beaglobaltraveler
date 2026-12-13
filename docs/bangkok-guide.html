@@ -472,6 +472,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="map.js"></script>
+<script src="directions.js"></script>
 <script>
 // ============================================================
 // DATA
@@ -499,7 +500,7 @@ const landmarkData = [
     { name: "Lumphini Park", cat: "Nature", hood: "Silom", budget: "Free", time: "1-2 hours", desc: "Bangkok's Central Park. Monitor lizards roam freely. Great for morning tai chi or an evening jog.", lat: 13.7310, lng: 100.5418, emoji: "🌳" },
     { name: "Sky Bar at Lebua", cat: "Views", hood: "Silom", budget: "$$$", time: "1 hour", desc: "The rooftop bar from The Hangover Part II. 63 floors up with panoramic city views. Dress code enforced.", lat: 13.7220, lng: 100.5145, emoji: "🌃" },
     { name: "Maeklong Railway Market", cat: "Day trip", hood: "Samut Songkhram", budget: "$", time: "Half day", desc: "A market built on active train tracks. Vendors fold their stalls as the train passes through. 1 hour from Bangkok.", lat: 13.4093, lng: 99.9996, emoji: "🚂" },
-    { name: "Floating Markets", cat: "Day trip", hood: "Outside Bangkok", budget: "$-$$", time: "Half day", desc: "Boat through canal markets. Amphawa is more authentic and less touristy than Damnoen Saduak. Go on weekends.", lat: 13.4259, lng: 99.9526, emoji: "🛶" }
+    { name: "Floating Markets", cat: "Day trip", hood: "Outside Bangkok", budget: "$-$$", time: "Half day", desc: "Boat through canal markets. Amphawa is more authentic and less touristy than Damnoen Saduak. Go on weekends.", lat: 13.4259, lng: 99.9526, directions: false, emoji: "🛶" }
 ];
 
 const nightlifeData = [
@@ -564,7 +565,7 @@ function addMarkers(data, color, group) {
             iconSize: [28, 28],
             className: ''
         });
-        L.marker([item.lat, item.lng], { icon })
+        L.marker([item.lat, item.lng], { icon, directionsItem: item })
             .bindPopup(`
                 <div style="font-family:Segoe UI,sans-serif;min-width:200px">
                     <b style="font-size:14px">${item.emoji} ${item.name}</b><br>

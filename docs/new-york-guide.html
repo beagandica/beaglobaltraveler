@@ -167,6 +167,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="map.js"></script>
+<script src="directions.js"></script>
 <script>
 const foodData = [
     { name: "Joe's Pizza", cat: "Pizza", hood: "Greenwich Village", budget: "$", desc: "The quintessential New York slice. Thin, foldable, perfect. Cash only, no-frills, exactly right.", mustOrder: "Plain cheese slice", lat: 40.7308, lng: -74.0020, emoji: "🍕" },
@@ -340,17 +341,17 @@ function createMarker(color) {
 
 function addMarkers(map) {
     foodData.forEach(p => {
-        L.marker([p.lat, p.lng], { icon: createMarker('#fbbf24') })
+        L.marker([p.lat, p.lng], { icon: createMarker('#fbbf24'), directionsItem: p })
             .bindPopup(`<b>${p.emoji} ${p.name}</b><br>${p.cat} · ${p.budget}<br><i>${p.desc}</i>`)
             .addTo(map);
     });
     landmarkData.forEach(p => {
-        L.marker([p.lat, p.lng], { icon: createMarker('#60a5fa') })
+        L.marker([p.lat, p.lng], { icon: createMarker('#60a5fa'), directionsItem: p })
             .bindPopup(`<b>${p.emoji} ${p.name}</b><br>${p.cat} · ${p.budget}<br><i>${p.desc}</i>`)
             .addTo(map);
     });
     nightlifeData.forEach(p => {
-        L.marker([p.lat, p.lng], { icon: createMarker('#f87171') })
+        L.marker([p.lat, p.lng], { icon: createMarker('#f87171'), directionsItem: p })
             .bindPopup(`<b>${p.emoji} ${p.name}</b><br>${p.cat} · ${p.budget}<br><i>${p.desc}</i>`)
             .addTo(map);
     });
