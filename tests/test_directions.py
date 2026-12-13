@@ -26,7 +26,7 @@ EXPECTED_SKIPPED: dict[str, set[str]] = {
     },
     "bora-bora-guide.html": {
         "Overwater Bungalow Breakfast", "Lagoon Snorkeling Tour", "Jet Ski Lagoon Tour",
-        "Moorea Day Trip", "Sunset Cruise", "Scuba Diving",
+        "Moorea Day Trip", "Sunset Cruise", "Scuba Diving", "Shark and Ray Snorkel",
     },
     "dubai-guide.html": {"Logma", "Operation Falafel", "Desert Safari", "Abu Dhabi Day Trip"},
     "fiji-guide.html": {
