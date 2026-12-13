@@ -1,5 +1,6 @@
 """Tests for the travel planner command line tools."""
 
+import importlib.util
 import os
 import subprocess
 import sys
@@ -87,6 +88,22 @@ def test_count_must_be_positive(count: str) -> None:
     with pytest.raises(SystemExit) as error:
         build_parser().parse_args(["explore", "seoul", "--count", count])
     assert error.value.code == 2
+
+
+def test_skill_script_reads_landmark_descriptions() -> None:
+    """Landmark tables have an extra Time needed column; descriptions still match the guide.
+
+    Returns:
+        None.
+    """
+    spec = importlib.util.spec_from_file_location("recommend", RECOMMEND)
+    recommend = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(recommend)
+    city_file = REFERENCES_DIR / "mexico-city.md"
+    picks = {rec["name"]: rec for rec in recommend.load_recommendations(city_file)}
+    for section in SECTIONS:
+        for rec in load_recommendations(city_file, section):
+            assert picks[rec.name]["description"] == rec.description
 
 
 @pytest.mark.parametrize("command", [

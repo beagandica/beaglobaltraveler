@@ -17,29 +17,40 @@ VIBE_KEYWORDS = {
 }
 
 
-def parse_row(line: str, section: str) -> dict | None:
-    """Turn one markdown table row into a recommendation dict.
+def table_cells(line: str) -> list[str] | None:
+    """Split a markdown table row into cells, keeping empty cells in place.
 
     Args:
         line: A line from the city reference file.
-        section: The guide section the line belongs to.
 
     Returns:
-        A recommendation dict, or None if the line is not a data row.
+        The cell values, or None for non-table and separator lines.
     """
     stripped = line.strip()
     if not stripped.startswith("|") or stripped.replace("|", "").strip(" -:") == "":
         return None
-    parts = [p.strip() for p in stripped.split("|") if p.strip()]
-    if len(parts) < 4 or parts[0] == "Name":
-        return None
+    return [cell.strip() for cell in stripped.strip("|").split("|")]
+
+
+def parse_row(cells: list[str], headers: list[str], section: str) -> dict:
+    """Turn one table row into a recommendation dict, using the table's header row.
+
+    Args:
+        cells: Cell values of the row.
+        headers: Column names from the table's header row.
+        section: The guide section the row belongs to.
+
+    Returns:
+        A recommendation dict.
+    """
+    row = dict(zip(headers, cells))
     return {
         "section": section,
-        "name": parts[0],
-        "category": parts[1],
-        "neighborhood": parts[2],
-        "budget": parts[3],
-        "description": parts[4] if len(parts) > 4 else "",
+        "name": row.get("Name", ""),
+        "category": row.get("Category", ""),
+        "neighborhood": row.get("Neighborhood", ""),
+        "budget": row.get("Budget", ""),
+        "description": row.get("Description", ""),
     }
 
 
@@ -87,13 +98,19 @@ def load_recommendations(city_file: Path, vibe: str | None = None) -> list[dict]
         sys.exit(1)
 
     recommendations: list[dict] = []
-    section = ""
+    section, headers = "", []
     for line in city_file.read_text(encoding="utf-8").splitlines():
         if line.startswith("## "):
-            section = line[3:].strip()
+            section, headers = line[3:].strip(), []
             continue
-        rec = parse_row(line, section) if section in SECTIONS else None
-        if rec and (not vibe or matches_vibe(rec, vibe.lower())):
+        cells = table_cells(line) if section in SECTIONS else None
+        if not cells:
+            continue
+        if not headers:
+            headers = cells
+            continue
+        rec = parse_row(cells, headers, section)
+        if rec["name"] and (not vibe or matches_vibe(rec, vibe.lower())):
             recommendations.append(rec)
     return recommendations
 
