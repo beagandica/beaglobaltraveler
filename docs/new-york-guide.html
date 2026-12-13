@@ -16,6 +16,7 @@
     <title>✈️ beaglobaltraveler | New York Travel Guide</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="map.css">
+    <link rel="stylesheet" href="print.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #0f1117; color: #e4e4e7; line-height: 1.6; }
@@ -144,6 +145,7 @@
 
 <div id="itinerary-section" class="section">
     <h2 class="section-title">📅 2-Day New York Itinerary</h2>
+    <button type="button" class="print-itinerary-btn" data-print-itinerary title="Opens your browser's print window. To keep a copy, choose Save as PDF."><span aria-hidden="true">&#x1F5A8;&#xFE0F;</span> Print / Save itinerary</button>
     <p style="text-align:center;color:#94a3b8;margin-bottom:32px;">Curated by beaglobaltraveler ✈️ , foodie + culture vibe</p>
     <div class="timeline" id="timeline"></div>
 </div>
@@ -167,6 +169,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="map.js"></script>
+<script src="print.js"></script>
 <script>
 const foodData = [
     { name: "Joe's Pizza", cat: "Pizza", hood: "Greenwich Village", budget: "$", desc: "The quintessential New York slice. Thin, foldable, perfect. Cash only, no-frills, exactly right.", mustOrder: "Plain cheese slice", lat: 40.7308, lng: -74.0020, emoji: "🍕" },
