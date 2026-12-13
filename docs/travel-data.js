@@ -98,6 +98,58 @@ var travelRegions = [
     }
 ];
 
+/* City guide inventory for the homepage cards, region lists and map pins.
+ * n: city, co: label shown on the card, f: flag code, u: guide file,
+ * live: 2 = published guide, 0 = planned guide with no date and no link,
+ * t: search tags, place: exact travelRegions name the guide belongs to.
+ * The place field is the explicit mapping. Card labels such as "United Kingdom"
+ * or "UAE" are never matched by name. London maps to England only, not Scotland.
+ * Planned guides have no place, so they never link from the map or region lists.
+ */
+var cityGuides = [
+    {n: 'Seoul', co: 'South Korea', f: 'kr', u: 'seoul-guide.html', live: 2, t: ['food', 'culture', 'nightlife', 'shopping'], place: 'South Korea'},
+    {n: 'Tokyo', co: 'Japan', f: 'jp', u: 'tokyo-guide.html', live: 2, t: ['food', 'culture', 'nightlife', 'shopping'], place: 'Japan'},
+    {n: 'Paris', co: 'France', f: 'fr', u: 'paris-guide.html', live: 2, t: ['food', 'culture', 'shopping'], place: 'France'},
+    {n: 'London', co: 'United Kingdom', f: 'gb', u: 'london-guide.html', live: 2, t: ['culture', 'nightlife', 'shopping'], place: 'England'},
+    {n: 'New York', co: 'United States', f: 'us', u: 'new-york-guide.html', live: 2, t: ['food', 'culture', 'nightlife', 'shopping'], place: 'United States'},
+    {n: 'Bangkok', co: 'Thailand', f: 'th', u: 'bangkok-guide.html', live: 2, t: ['food', 'culture', 'nightlife'], place: 'Thailand'},
+    {n: 'Dubai', co: 'UAE', f: 'ae', u: 'dubai-guide.html', live: 2, t: ['shopping', 'culture'], place: 'United Arab Emirates'},
+    {n: 'Singapore', co: 'Singapore', f: 'sg', u: 'singapore-guide.html', live: 2, t: ['food', 'culture', 'shopping'], place: 'Singapore'},
+    {n: 'Istanbul', co: 'Turkey', f: 'tr', u: 'istanbul-guide.html', live: 2, t: ['food', 'culture'], place: 'Turkey'},
+    {n: 'Barcelona', co: 'Spain', f: 'es', u: 'barcelona-guide.html', live: 2, t: ['food', 'culture', 'nightlife', 'nature'], place: 'Spain'},
+    {n: 'Rome', co: 'Italy', f: 'it', u: 'rome-guide.html', live: 2, t: ['food', 'culture'], place: 'Italy'},
+    {n: 'Amsterdam', co: 'Netherlands', f: 'nl', u: 'amsterdam-guide.html', live: 2, t: ['culture', 'nightlife', 'nature'], place: 'Netherlands'},
+    {n: 'Prague', co: 'Czech Republic', f: 'cz', u: 'prague-guide.html', live: 2, t: ['culture', 'nightlife'], place: 'Czech Republic'},
+    {n: 'Lisbon', co: 'Portugal', f: 'pt', u: 'lisbon-guide.html', live: 2, t: ['food', 'culture', 'nightlife', 'nature'], place: 'Portugal'},
+    {n: 'Bali', co: 'Indonesia', f: 'id', u: 'bali-guide.html', live: 2, t: ['nature', 'culture', 'food', 'beach'], place: 'Indonesia'},
+    {n: 'Sydney', co: 'Australia', f: 'au', u: 'sydney-guide.html', live: 2, t: ['nature', 'food', 'culture'], place: 'Australia'},
+    {n: 'Mexico City', co: 'Mexico', f: 'mx', u: 'mexico-city-guide.html', live: 2, t: ['food', 'culture', 'nightlife'], place: 'Mexico'},
+    {n: 'Reykjavik', co: 'Iceland', f: 'is', u: 'reykjavik-guide.html', live: 2, t: ['nature', 'culture'], place: 'Iceland'},
+    {n: 'Bora Bora', co: 'French Polynesia', f: 'pf', u: 'bora-bora-guide.html', live: 2, t: ['nature', 'beach'], place: 'French Polynesia'},
+    {n: 'Fiji', co: 'Fiji', f: 'fj', u: 'fiji-guide.html', live: 2, t: ['nature', 'beach'], place: 'Fiji'},
+    {n: 'Seychelles', co: 'Seychelles', f: 'sc', u: 'seychelles-guide.html', live: 2, t: ['nature', 'beach'], place: 'Seychelles'},
+    {n: 'Mauritius', co: 'Mauritius', f: 'mu', u: 'mauritius-guide.html', live: 2, t: ['nature', 'beach'], place: 'Mauritius'},
+    {n: 'Bucheon', co: 'South Korea', f: 'kr', u: 'bucheon-guide.html', live: 2, t: ['food', 'culture', 'nature'], place: 'South Korea'},
+    {n: 'Marrakech', co: 'Morocco', f: 'ma', u: null, live: 0, t: ['food', 'culture', 'shopping']},
+    {n: 'Kyoto', co: 'Japan', f: 'jp', u: null, live: 0, t: ['culture', 'nature', 'food']},
+    {n: 'Cape Town', co: 'South Africa', f: 'za', u: null, live: 0, t: ['nature', 'food', 'culture']}
+];
+
+/* Published guides for one map place, sorted by city name. */
+function getPlaceGuides(placeName) {
+    return cityGuides.filter(function(guide) {
+        return guide.live === 2 && guide.u && guide.place === placeName;
+    }).sort(function(a, b) {
+        return a.n.localeCompare(b.n, 'en');
+    });
+}
+
+function escapeHtml(text) {
+    return String(text).replace(/[&<>"']/g, function(character) {
+        return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[character];
+    });
+}
+
 function getRegionPlaces(region) {
     return region.countries.concat(region.territories);
 }

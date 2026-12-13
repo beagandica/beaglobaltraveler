@@ -82,6 +82,11 @@ Nested cities and stops are not additional country entries.
 The confirmed totals are 76 countries, 6 additional territories, 82 destinations, 8 regions, and 6 continents.
 When changing the data, also update the static HTML fallback text and social metadata; the count regression tests check those snapshots.
 
+`cityGuides` in the same file lists every homepage city card.
+Each published guide (`live: 2`) has a `place` field with the exact map name it belongs to, for example London to England (not Scotland) and Dubai to United Arab Emirates.
+Region lists and map pin popups show links only for these published guides, so one place can show more than one guide, such as Seoul and Bucheon for South Korea.
+Planned guides (`live: 0`) have no file and no `place`, so they never get a link. The homepage shows them as "Planned" with no date.
+
 ### Website regression tests
 
 ```powershell
