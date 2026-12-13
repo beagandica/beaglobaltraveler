@@ -16,6 +16,8 @@
     <title>✈️ beaglobaltraveler | Bali Travel Guide</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="map.css">
+    <link rel="stylesheet" href="print.css">
+    <script src="print.js" defer></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -404,7 +406,8 @@
 
 <div id="sec-itinerary" class="section">
     <h2 class="section-title">&#x1F4C5; Bali + Gili Island Escape Itinerary</h2>
-    <p style="text-align:center; color:#94a3b8; margin-bottom:32px;">A 2-day Bali sampler, then a slow 5-7 day island add-on for Lembongan, Penida &amp; the Gilis. Bali is island pace — ferries, fast boats and traffic eat days. Don't rush it.</p>
+    <button type="button" class="print-itinerary-btn" data-print-itinerary title="Opens your browser's print window. To keep a copy, choose Save as PDF."><span aria-hidden="true">&#x1F5A8;&#xFE0F;</span> Print / Save itinerary</button>
+    <p style="text-align:center; color:#94a3b8; margin-bottom:32px;">A 2-day Bali sampler, then a slow 5-7 day island add-on for Lembongan, Penida &amp; the Gilis. Bali is island pace. Ferries, fast boats and traffic eat days. Don't rush it.</p>
     <div class="timeline" id="timeline"></div>
 </div>
 

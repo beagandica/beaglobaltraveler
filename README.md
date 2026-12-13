@@ -56,6 +56,7 @@ Open any guide in `docs/` (for example `docs/seoul-guide.html` or `docs/bali-gui
 - 🏛️ Landmark cards with time estimates
 - 🌙 Nightlife section
 - 📅 2-day visual itinerary timeline
+- 🖨️ "Print / Save itinerary" button that prints only the day-by-day plan (choose "Save as PDF" in the print window to keep a copy)
 - 💬 Korean survival phrases
 
 ### Website maps and destination lists

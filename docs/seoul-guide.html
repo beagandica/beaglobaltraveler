@@ -21,6 +21,8 @@
     <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="map.css">
+    <link rel="stylesheet" href="print.css">
+    <script src="print.js" defer></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -483,6 +485,7 @@
 <!-- Itinerary Section -->
 <div id="sec-itinerary" class="section">
     <h2 class="section-title">📅 3-Day Seoul Itinerary</h2>
+    <button type="button" class="print-itinerary-btn" data-print-itinerary title="Opens your browser's print window. To keep a copy, choose Save as PDF."><span aria-hidden="true">&#x1F5A8;&#xFE0F;</span> Print / Save itinerary</button>
     <p style="text-align:center; color:#94a3b8; margin-bottom:32px;">Curated by beaglobaltraveler ✈️ , foodie + culture vibe + a sobering Day 3 at the DMZ</p>
     <div class="timeline" id="timeline"></div>
 </div>

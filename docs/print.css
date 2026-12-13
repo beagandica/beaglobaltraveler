@@ -1,0 +1,179 @@
+/* Print-friendly itinerary. print.js adds .print-itinerary-mode to <html> before printing. */
+.print-itinerary-btn {
+    display: block;
+    margin: -8px auto 24px;
+    padding: 10px 22px;
+    border: 1px solid #60a5fa;
+    border-radius: 24px;
+    background: transparent;
+    color: #60a5fa;
+    font: 600 0.95rem/1.4 'Segoe UI', system-ui, -apple-system, sans-serif;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.print-itinerary-btn:hover,
+.print-itinerary-btn:focus-visible {
+    background: #60a5fa;
+    color: #0f1117;
+}
+
+.print-itinerary-btn:focus-visible {
+    outline: 2px solid #f1f5f9;
+    outline-offset: 2px;
+}
+
+.print-itinerary-header {
+    display: none;
+}
+
+@media print {
+    @page {
+        margin: 12mm;
+    }
+
+    /* Show only the itinerary section and the elements that contain it. */
+    .print-itinerary-mode .print-itinerary-path > :not(.print-itinerary-path):not(.print-itinerary-target),
+    .print-itinerary-mode .print-itinerary-btn {
+        display: none !important;
+    }
+
+    .print-itinerary-mode,
+    .print-itinerary-mode body,
+    .print-itinerary-mode .print-itinerary-path {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        color: #111 !important;
+        overflow: visible !important;
+        height: auto !important;
+        max-height: none !important;
+    }
+
+    /* Tabs hide inactive sections, so force the itinerary and every stop visible. */
+    .print-itinerary-mode .print-itinerary-target {
+        display: block !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        color: #111 !important;
+    }
+
+    .print-itinerary-mode .print-itinerary-target,
+    .print-itinerary-mode .print-itinerary-target * {
+        visibility: visible !important;
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+        transition: none !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+        overflow: visible !important;
+        max-height: none !important;
+        -webkit-text-fill-color: currentColor !important;
+    }
+
+    .print-itinerary-mode .print-itinerary-header {
+        display: block !important;
+        margin: 0 0 12pt !important;
+        padding-bottom: 8pt !important;
+        border-bottom: 1px solid #999 !important;
+    }
+
+    .print-itinerary-mode .print-itinerary-title {
+        font-size: 18pt !important;
+        font-weight: 700 !important;
+        color: #000 !important;
+    }
+
+    .print-itinerary-mode .print-itinerary-source,
+    .print-itinerary-mode .print-itinerary-source a {
+        font-size: 9pt !important;
+        color: #333 !important;
+        word-break: break-all;
+    }
+
+    .print-itinerary-mode .print-itinerary-target .section-title {
+        margin: 0 0 6pt !important;
+        font-size: 16pt !important;
+        text-align: left !important;
+        color: #000 !important;
+        break-after: avoid;
+        page-break-after: avoid;
+    }
+
+    .print-itinerary-mode .print-itinerary-target p {
+        margin: 0 0 12pt !important;
+        text-align: left !important;
+        color: #333 !important;
+    }
+
+    .print-itinerary-mode .print-itinerary-target a {
+        color: #000 !important;
+        text-decoration: underline !important;
+    }
+
+    .print-itinerary-mode .timeline {
+        display: block !important;
+        max-width: none !important;
+        margin: 0 !important;
+    }
+
+    .print-itinerary-mode .timeline::before,
+    .print-itinerary-mode .timeline-dot {
+        display: none !important;
+    }
+
+    .print-itinerary-mode .timeline-day {
+        display: block !important;
+        margin: 0 0 14pt !important;
+    }
+
+    .print-itinerary-mode .timeline-day-header {
+        margin: 0 0 6pt !important;
+        padding: 0 !important;
+        font-size: 13pt !important;
+        color: #000 !important;
+        break-after: avoid;
+        page-break-after: avoid;
+    }
+
+    .print-itinerary-mode .timeline-item {
+        display: block !important;
+        margin: 0 0 6pt !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .print-itinerary-mode .timeline-content {
+        display: block !important;
+        padding: 6pt 10pt !important;
+        border: 1px solid #999 !important;
+        border-radius: 4pt !important;
+        background: #fff !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .print-itinerary-mode .timeline-time {
+        font-size: 8.5pt !important;
+        color: #333 !important;
+    }
+
+    .print-itinerary-mode .timeline-place {
+        font-size: 11pt !important;
+        color: #000 !important;
+    }
+
+    .print-itinerary-mode .timeline-detail {
+        font-size: 10pt !important;
+        color: #222 !important;
+    }
+
+    .print-itinerary-mode .timeline-transit {
+        font-size: 9pt !important;
+        font-style: italic;
+        color: #333 !important;
+    }
+}
