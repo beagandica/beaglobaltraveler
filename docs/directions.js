@@ -111,22 +111,36 @@ var TravelDirections = (function() {
         }).observe(container, {childList: true});
     }
 
+    /* The popup heading is the first element with its own text, e.g. "<b>🍜 Name</b>". */
+    function popupHeading(html) {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var elements = doc.body.getElementsByTagName('*');
+        for (var i = 0; i < elements.length; i++) {
+            var nodes = elements[i].childNodes;
+            for (var j = 0; j < nodes.length; j++) {
+                if (nodes[j].nodeType === 3 && nodes[j].nodeValue.trim()) {
+                    return plainText(elements[i].textContent);
+                }
+            }
+        }
+        return '';
+    }
+
     function itemForPopup(popup, items) {
         var source = popup._source;
         var content = popup.getContent();
         if (!source || !source.getLatLng || typeof content !== 'string') return null;
         var position = source.getLatLng();
-        var best = null;
+        var heading = popupHeading(content);
         for (var i = 0; i < items.length; i++) {
             var item = items[i];
-            var samePin = item.lat === position.lat && item.lng === position.lng;
-            /* Prefer the longest name so "X Restaurant" wins over "X". */
-            if (samePin && item.name && content.indexOf(item.name) !== -1 &&
-                    (!best || item.name.length > best.name.length)) {
-                best = item;
+            var title = plainText((item.emoji || '') + ' ' + item.name);
+            if (item.lat === position.lat && item.lng === position.lng &&
+                    (heading === title || heading === plainText(item.name))) {
+                return item;
             }
         }
-        return best;
+        return null;
     }
 
     function addToPopup(event) {

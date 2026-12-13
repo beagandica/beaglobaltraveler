@@ -16,11 +16,14 @@ PIN = {"lat": 41.0165, "lng": 28.9701}
 
 # Recommendations that must not offer directions, and why:
 # many places (Multiple/Various), a route, a moving tour or cruise, a day trip,
-# or a pin the guide marks with directions: false.
+# or a pin the guide marks with directions: false (for example, the description
+# names several venues, operators or departure points).
 EXPECTED_SKIPPED: dict[str, set[str]] = {
     "amsterdam-guide.html": {"Canal Cruise"},
-    "bali-guide.html": {"Nusa Penida Day Trip"},
-    "bangkok-guide.html": {"After You Dessert Cafe", "Chao Phraya River Boat Tour"},
+    "bali-guide.html": {"Nusa Penida Day Trip", "Bali Swing"},
+    "bangkok-guide.html": {
+        "After You Dessert Cafe", "Chao Phraya River Boat Tour", "Floating Markets",
+    },
     "bora-bora-guide.html": {
         "Overwater Bungalow Breakfast", "Lagoon Snorkeling Tour", "Jet Ski Lagoon Tour",
         "Moorea Day Trip", "Sunset Cruise", "Scuba Diving",
@@ -37,9 +40,11 @@ EXPECTED_SKIPPED: dict[str, set[str]] = {
     "mexico-city-guide.html": {"El Hidalguense"},
     "new-york-guide.html": {"Xi'an Famous Foods"},
     "paris-guide.html": {"Seine River Cruise"},
-    "reykjavik-guide.html": {"Golden Circle", "Northern Lights"},
+    "reykjavik-guide.html": {"Golden Circle", "Northern Lights", "Whale Watching"},
     "seoul-guide.html": {"Isaac Toast", "DMZ / JSA Day Trip 판문점"},
-    "seychelles-guide.html": {"La Digue Bike Tour", "Giant Tortoise Sanctuary"},
+    "seychelles-guide.html": {
+        "La Digue Bike Tour", "Giant Tortoise Sanctuary", "Sainte Anne Marine National Park",
+    },
     "sydney-guide.html": {"Bondi to Coogee Coastal Walk", "Blue Mountains Day Trip"},
 }
 
@@ -83,9 +88,11 @@ READ_PINS = """() => Object.fromEntries(foodData.concat(landmarkData).map(item =
     [item.lat, item.lng],
 ]))"""
 
+GUIDE_MAP = """const guideMap = (typeof map !== 'undefined' && map instanceof L.Map && map)
+        || window.cityMap || window.sgMap;"""
+
 OPEN_POPUP = """name => {
-    const guideMap = (typeof map !== 'undefined' && map instanceof L.Map && map)
-        || window.cityMap || window.sgMap;
+    """ + GUIDE_MAP + """
     let found;
     guideMap.eachLayer(layer => {
         const popup = layer.getPopup && layer.getPopup();
@@ -94,6 +101,25 @@ OPEN_POPUP = """name => {
     });
     found.openPopup();
     return true;
+}"""
+
+# Open every popup; return [heading, link label] pairs and the linkable titles.
+READ_ALL_POPUPS = """() => {
+    """ + GUIDE_MAP + """
+    const text = html => new DOMParser().parseFromString(html, 'text/html')
+        .body.textContent.replace(/\\s+/g, ' ').trim();
+    const titles = foodData.concat(landmarkData).map(i => [text(i.emoji + ' ' + i.name), text(i.name)]);
+    const pairs = [];
+    guideMap.eachLayer(layer => {
+        if (!(layer.getPopup && layer.getPopup())) return;
+        layer.openPopup();
+        const content = layer.getPopup().getElement().querySelector('.leaflet-popup-content');
+        const heading = [...content.querySelectorAll('*')].find(el => [...el.childNodes]
+            .some(node => node.nodeType === 3 && node.nodeValue.trim()));
+        const link = content.querySelector('a.directions-link');
+        pairs.push([text(heading.textContent), link && link.getAttribute('aria-label')]);
+    });
+    return {pairs, titles};
 }"""
 
 
@@ -326,6 +352,8 @@ def test_guide_cards_link_to_their_own_pins(page: Page, website_url: str, filena
         ("dubai-guide.html", "Burj Khalifa", True),
         ("mauritius-guide.html", "Rhumerie de Chamarel Restaurant", False),
         ("mauritius-guide.html", "Rhumerie de Chamarel", False),
+        ("bora-bora-guide.html", "Bloody Mary's", True),
+        ("bora-bora-guide.html", "Bloody Mary's Bar", False),
     ],
 )
 def test_map_popup_links(page: Page, website_url: str, filename: str, name: str, linked: bool) -> None:
@@ -351,6 +379,29 @@ def test_map_popup_links(page: Page, website_url: str, filename: str, name: str,
     if linked:
         expect(link).to_have_accessible_name(f"Get directions to {name}")
         _assert_points_to(link.get_attribute("href") or "", pins[name])
+
+
+@pytest.mark.parametrize("filename", GUIDES)
+def test_every_popup_link_names_its_own_heading(
+    page: Page, website_url: str, filename: str
+) -> None:
+    """Link a popup only when its heading is that exact food or landmark item.
+
+    Args:
+        page: The isolated browser page.
+        website_url: The local website URL.
+        filename: A city guide page.
+    Returns:
+        None.
+    """
+    page.goto(f"{website_url}{filename}")
+    result = page.evaluate(READ_ALL_POPUPS)
+    titles = {title: name for title, name in result["titles"]}
+    linked = [(heading, label) for heading, label in result["pairs"] if label]
+    assert linked
+    for heading, label in linked:
+        assert heading in titles, f"{filename}: link in popup {heading!r}"
+        assert label == f"Get directions to {titles[heading]}"
 
 
 def test_marker_click_opens_popup_with_link(seoul: Page) -> None:
