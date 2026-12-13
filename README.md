@@ -94,6 +94,9 @@ The suite checks every guide map, attribution, failed tiles, region list content
 It downloads the pinned Leaflet JavaScript and CSS once per run; network access to the Leaflet CDN is required.
 Map tiles are mocked to avoid sending automated browsing traffic to the community tile servers.
 
+The same suite runs automatically on every pull request to `main` as the **Website regression tests** check.
+The workflow is `.github/workflows/website-tests.yml`: Python 3.12 on Ubuntu, the same install steps as above (with `--with-deps` for Linux system packages), read-only permissions and no secrets.
+
 ## Built with
 
 - [GitHub Copilot](https://github.com/features/copilot) agent mode

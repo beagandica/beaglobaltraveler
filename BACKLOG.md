@@ -4,10 +4,10 @@
 
 | Item | Description | Status |
 |---|---|---|
-| Top 20 cities | Tokyo, Paris, London, New York, Bangkok, Dubai, Singapore, Istanbul, Barcelona, Rome, Amsterdam, Prague, Lisbon, Bali, Sydney, Mexico City, Marrakech, Kyoto, Reykjavik, Cape Town | Pending |
-| City picker on HTML site | Landing page with clickable city cards (flags, names). Click to load that city's guide | Pending |
+| Top 20 cities | 17 of 20 live: Tokyo, Paris, London, New York, Bangkok, Dubai, Singapore, Istanbul, Barcelona, Rome, Amsterdam, Prague, Lisbon, Bali, Sydney, Mexico City, Reykjavik. Marrakech, Kyoto and Cape Town stay on the homepage as planned guides, with no date (#11) | In progress |
+| City picker on HTML site | Landing page with clickable city cards (flags, names). Click to load that city's guide | Done |
 | User-submitted cities | `/suggest-city` prompt + form in HTML for users to add new destinations | Pending |
-| No em dashes | Audit all files, replace em dashes. Add lint rule to markdown instructions | Pending |
+| No em dashes | Audit all files, replace em dashes. Add lint rule to markdown instructions | Done in the CLI fixes PR |
 
 ## Phase 2: API integrations
 
@@ -61,7 +61,7 @@ User asks about a city
 | Preference memory | Track user preferences (budget, food style, pace) in a file beaglobaltraveler reads |
 | City comparison mode | "Compare Seoul vs Tokyo for a foodie trip" with side-by-side analysis |
 | Seasonal recommendations | Best-time-to-visit data, seasonal events, date-aware suggestions |
-| GitHub Pages deployment | Live site at beagandica.github.io/beaglobaltraveler |
+| GitHub Pages deployment | Done. Live site at beagandica.github.io/beaglobaltraveler |
 
 ## API keys needed
 
