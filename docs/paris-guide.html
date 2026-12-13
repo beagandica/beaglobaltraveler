@@ -302,7 +302,8 @@ addTravelBasemap(map);
 function addMarkers(data, color) {
     data.forEach(d => {
         L.circleMarker([d.lat, d.lng], {
-            radius: 8, fillColor: color, color: '#0f1117', weight: 2, fillOpacity: 0.9
+            radius: 8, fillColor: color, color: '#0f1117', weight: 2, fillOpacity: 0.9,
+            directionsItem: d
         }).addTo(map).bindPopup(`<strong>${d.emoji} ${d.name}</strong><br>${d.cat} · ${d.hood}`);
     });
 }

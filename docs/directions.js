@@ -4,6 +4,11 @@
  * It reads the guide's foodData and landmarkData arrays and builds
  * Google Maps directions URLs. No API key, no geolocation request.
  *
+ * Map popups: each guide passes the data item in the marker options
+ * (directionsItem: item). Only markers whose item is in foodData or
+ * landmarkData get a link, so nightlife popups never do, even when a
+ * nightlife entry has the same name and pin as a food or landmark entry.
+ *
  * A recommendation gets a link only when it points to one clear place:
  * - it has valid lat/lng (preferred) or an address field,
  * - its area (hood) does not say it is in many places or on a route,
@@ -111,36 +116,13 @@ var TravelDirections = (function() {
         }).observe(container, {childList: true});
     }
 
-    /* The popup heading is the first element with its own text, e.g. "<b>🍜 Name</b>". */
-    function popupHeading(html) {
-        var doc = new DOMParser().parseFromString(html, 'text/html');
-        var elements = doc.body.getElementsByTagName('*');
-        for (var i = 0; i < elements.length; i++) {
-            var nodes = elements[i].childNodes;
-            for (var j = 0; j < nodes.length; j++) {
-                if (nodes[j].nodeType === 3 && nodes[j].nodeValue.trim()) {
-                    return plainText(elements[i].textContent);
-                }
-            }
-        }
-        return '';
-    }
-
+    /* The marker carries its own data item, so the section is never guessed. */
     function itemForPopup(popup, items) {
         var source = popup._source;
-        var content = popup.getContent();
-        if (!source || !source.getLatLng || typeof content !== 'string') return null;
+        var item = source && source.options && source.options.directionsItem;
+        if (!item || items.indexOf(item) === -1 || !source.getLatLng) return null;
         var position = source.getLatLng();
-        var heading = popupHeading(content);
-        for (var i = 0; i < items.length; i++) {
-            var item = items[i];
-            var title = plainText((item.emoji || '') + ' ' + item.name);
-            if (item.lat === position.lat && item.lng === position.lng &&
-                    (heading === title || heading === plainText(item.name))) {
-                return item;
-            }
-        }
-        return null;
+        return item.lat === position.lat && item.lng === position.lng ? item : null;
     }
 
     function addToPopup(event) {

@@ -91,19 +91,37 @@ READ_PINS = """() => Object.fromEntries(foodData.concat(landmarkData).map(item =
 GUIDE_MAP = """const guideMap = (typeof map !== 'undefined' && map instanceof L.Map && map)
         || window.cityMap || window.sgMap;"""
 
-OPEN_POPUP = """name => {
+# Open the popup of the marker for one named item in nightlife or in food/landmarks.
+OPEN_POPUP = """([name, nightlife]) => {
     """ + GUIDE_MAP + """
+    const data = nightlife ? nightlifeData : foodData.concat(landmarkData);
     let found;
     guideMap.eachLayer(layer => {
-        const popup = layer.getPopup && layer.getPopup();
-        const html = popup && popup.getContent();
-        if (typeof html === 'string' && html.includes(' ' + name + '</')) found = layer;
+        const item = layer.options && layer.options.directionsItem;
+        if (item && data.includes(item) && item.name === name) found = layer;
     });
     found.openPopup();
     return true;
 }"""
 
-# Open every popup; return [heading, link label] pairs and the linkable titles.
+# Count tagged markers per section; every popup marker must carry its own item.
+READ_MARKER_TAGS = """() => {
+    """ + GUIDE_MAP + """
+    const counts = {food: 0, landmark: 0, nightlife: 0, untagged: 0, wrongPin: 0};
+    guideMap.eachLayer(layer => {
+        if (!(layer.getPopup && layer.getPopup())) return;
+        const item = layer.options.directionsItem, pos = layer.getLatLng();
+        if (!item) return counts.untagged++;
+        if (item.lat !== pos.lat || item.lng !== pos.lng) counts.wrongPin++;
+        if (foodData.includes(item)) counts.food++;
+        else if (landmarkData.includes(item)) counts.landmark++;
+        else if (nightlifeData.includes(item)) counts.nightlife++;
+    });
+    return [counts, {food: foodData.length, landmark: landmarkData.length,
+        nightlife: nightlifeData.length, untagged: 0, wrongPin: 0}];
+}"""
+
+# Open every popup; return [heading, link label, is nightlife] and the linkable titles.
 READ_ALL_POPUPS = """() => {
     """ + GUIDE_MAP + """
     const text = html => new DOMParser().parseFromString(html, 'text/html')
@@ -117,7 +135,8 @@ READ_ALL_POPUPS = """() => {
         const heading = [...content.querySelectorAll('*')].find(el => [...el.childNodes]
             .some(node => node.nodeType === 3 && node.nodeValue.trim()));
         const link = content.querySelector('a.directions-link');
-        pairs.push([text(heading.textContent), link && link.getAttribute('aria-label')]);
+        pairs.push([text(heading.textContent), link && link.getAttribute('aria-label'),
+            nightlifeData.includes(layer.options.directionsItem)]);
     });
     return {pairs, titles};
 }"""
@@ -353,7 +372,6 @@ def test_guide_cards_link_to_their_own_pins(page: Page, website_url: str, filena
         ("mauritius-guide.html", "Rhumerie de Chamarel Restaurant", False),
         ("mauritius-guide.html", "Rhumerie de Chamarel", False),
         ("bora-bora-guide.html", "Bloody Mary's", True),
-        ("bora-bora-guide.html", "Bloody Mary's Bar", False),
     ],
 )
 def test_map_popup_links(page: Page, website_url: str, filename: str, name: str, linked: bool) -> None:
@@ -371,9 +389,9 @@ def test_map_popup_links(page: Page, website_url: str, filename: str, name: str,
     page.goto(f"{website_url}{filename}")
     pins = page.evaluate(READ_PINS)
     for _ in range(2):
-        page.evaluate(OPEN_POPUP, name)
+        page.evaluate(OPEN_POPUP, [name, False])
         page.evaluate("() => document.querySelector('.leaflet-popup-close-button').click()")
-    page.evaluate(OPEN_POPUP, name)
+    page.evaluate(OPEN_POPUP, [name, False])
     link = page.locator(".leaflet-popup-content a.directions-link")
     expect(link).to_have_count(1 if linked else 0)
     if linked:
@@ -397,11 +415,63 @@ def test_every_popup_link_names_its_own_heading(
     page.goto(f"{website_url}{filename}")
     result = page.evaluate(READ_ALL_POPUPS)
     titles = {title: name for title, name in result["titles"]}
-    linked = [(heading, label) for heading, label in result["pairs"] if label]
+    linked = [(heading, label) for heading, label, _ in result["pairs"] if label]
+    assert not [heading for heading, label, nightlife in result["pairs"] if label and nightlife]
     assert linked
     for heading, label in linked:
         assert heading in titles, f"{filename}: link in popup {heading!r}"
         assert label == f"Get directions to {titles[heading]}"
+
+
+@pytest.mark.parametrize("filename", GUIDES)
+def test_every_marker_knows_its_section(page: Page, website_url: str, filename: str) -> None:
+    """Tag every map marker with its own food, landmark or nightlife item.
+
+    Args:
+        page: The isolated browser page.
+        website_url: The local website URL.
+        filename: A city guide page.
+    Returns:
+        None.
+    """
+    page.goto(f"{website_url}{filename}")
+    counts, expected = page.evaluate(READ_MARKER_TAGS)
+    assert counts == expected
+
+
+@pytest.mark.parametrize(
+    ("filename", "nightlife_name", "twin_name"),
+    [
+        ("bangkok-guide.html", "Sky Bar at Lebua", "Sky Bar at Lebua"),
+        ("singapore-guide.html", "Atlas", "Atlas"),
+        ("bora-bora-guide.html", "Bloody Mary's Bar", "Bloody Mary's"),
+        ("fiji-guide.html", "Cloud 9", "Cloud 9 Floating Bar"),
+    ],
+)
+def test_nightlife_twin_popup_has_no_link(
+    page: Page, website_url: str, filename: str, nightlife_name: str, twin_name: str
+) -> None:
+    """Keep nightlife popups link-free when a food or landmark twin shares the pin.
+
+    Args:
+        page: The isolated browser page.
+        website_url: The local website URL.
+        filename: A city guide page.
+        nightlife_name: The nightlife entry on the shared pin.
+        twin_name: The food or landmark entry on the same pin.
+    Returns:
+        None.
+    """
+    page.goto(f"{website_url}{filename}")
+    link = page.locator(".leaflet-popup-content a.directions-link")
+    for name, nightlife, count in [
+        (nightlife_name, True, 0), (twin_name, False, 1), (nightlife_name, True, 0),
+    ]:
+        page.evaluate(OPEN_POPUP, [name, nightlife])
+        expect(page.locator(".leaflet-popup-content")).to_have_count(1)
+        expect(link).to_have_count(count)
+    page.evaluate(OPEN_POPUP, [twin_name, False])
+    expect(link).to_have_accessible_name(f"Get directions to {twin_name}")
 
 
 def test_marker_click_opens_popup_with_link(seoul: Page) -> None:

@@ -276,7 +276,8 @@
     function addMarkers(data, color) {
         data.forEach(p => {
             L.circleMarker([p.lat, p.lng], {
-                radius: 8, fillColor: color, color: '#0f1117', weight: 2, fillOpacity: 0.9
+                radius: 8, fillColor: color, color: '#0f1117', weight: 2, fillOpacity: 0.9,
+                directionsItem: p
             }).addTo(map).bindPopup(`<strong>${p.emoji} ${p.name}</strong><br>${p.cat} · ${p.hood}<br><em>${p.desc}</em>`);
         });
     }

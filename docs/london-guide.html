@@ -283,7 +283,7 @@
                 iconSize: [14, 14],
                 iconAnchor: [7, 7]
             });
-            L.marker([p.lat, p.lng], { icon }).addTo(map)
+            L.marker([p.lat, p.lng], { icon, directionsItem: p }).addTo(map)
                 .bindPopup(`<div style="font-size:14px;font-weight:600;">${p.emoji} ${p.name}</div><div style="font-size:12px;color:#666;">${p.hood} | ${p.cat}</div>`);
         });
     }

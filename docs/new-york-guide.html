@@ -341,17 +341,17 @@ function createMarker(color) {
 
 function addMarkers(map) {
     foodData.forEach(p => {
-        L.marker([p.lat, p.lng], { icon: createMarker('#fbbf24') })
+        L.marker([p.lat, p.lng], { icon: createMarker('#fbbf24'), directionsItem: p })
             .bindPopup(`<b>${p.emoji} ${p.name}</b><br>${p.cat} · ${p.budget}<br><i>${p.desc}</i>`)
             .addTo(map);
     });
     landmarkData.forEach(p => {
-        L.marker([p.lat, p.lng], { icon: createMarker('#60a5fa') })
+        L.marker([p.lat, p.lng], { icon: createMarker('#60a5fa'), directionsItem: p })
             .bindPopup(`<b>${p.emoji} ${p.name}</b><br>${p.cat} · ${p.budget}<br><i>${p.desc}</i>`)
             .addTo(map);
     });
     nightlifeData.forEach(p => {
-        L.marker([p.lat, p.lng], { icon: createMarker('#f87171') })
+        L.marker([p.lat, p.lng], { icon: createMarker('#f87171'), directionsItem: p })
             .bindPopup(`<b>${p.emoji} ${p.name}</b><br>${p.cat} · ${p.budget}<br><i>${p.desc}</i>`)
             .addTo(map);
     });

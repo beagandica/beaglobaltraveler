@@ -924,7 +924,7 @@ function addMarkers(data, color) {
             iconSize: [28, 28],
             className: ''
         });
-        L.marker([item.lat, item.lng], { icon })
+        L.marker([item.lat, item.lng], { icon, directionsItem: item })
             .bindPopup(
                 '<div style="font-family:Segoe UI,sans-serif;min-width:200px">' +
                 '<b style="font-size:14px">' + item.emoji + ' ' + item.name + '</b><br>' +
