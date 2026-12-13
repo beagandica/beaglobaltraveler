@@ -73,6 +73,18 @@
         .dark-tooltip::before{display:none!important}
         .map-legend{background:rgba(15,17,23,.92);border:1px solid #2a2d3a;border-radius:10px;padding:12px 16px;font-size:.75rem;line-height:1.9;color:#94a3b8}
         .legend-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+        .legend-guide{background:transparent;border:2px solid #f1f5f9}
+        .guide-popup .leaflet-popup-content-wrapper,.guide-popup .leaflet-popup-tip{background:#0f1117;color:#e4e4e7;border:1px solid #3a3d4e}
+        .guide-popup .leaflet-popup-content{margin:12px 16px;font-size:.85rem;line-height:1.5}
+        .guide-popup a.leaflet-popup-close-button{color:#cbd5e1}
+        .pin-popup-name{display:block;font-weight:700;color:#f1f5f9}
+        .pin-popup-region{display:block;font-size:.75rem;color:#94a3b8;margin-bottom:8px}
+
+        /* Guide links in region lists and map popups */
+        .place-guides{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+        .place-guide-link{display:inline-flex;align-items:center;min-height:30px;padding:2px 12px;border:1px solid #f97316;border-radius:15px;color:#fdba74!important;text-decoration:none;font-size:.8rem;font-weight:600}
+        .place-guide-link:hover{background:rgba(249,115,22,.15)}
+        .place-guide-link:focus-visible{outline:2px solid #60a5fa;outline-offset:2px}
 
         /* Section headers */
         .section-header{text-align:center;padding:56px 24px 28px}
@@ -109,8 +121,9 @@
         .city-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;max-width:1200px;margin:0 auto;padding:0 24px 48px}
         .city-card{background:#1a1d2e;border:1px solid #2a2d3a;border-radius:14px;padding:24px 20px;cursor:pointer;transition:all .3s;text-decoration:none;color:inherit;position:relative;overflow:hidden;display:block}
         .city-card:hover{border-color:#f97316;transform:translateY(-4px);box-shadow:0 12px 40px rgba(249,115,22,.12)}
-        .city-card.coming-soon{opacity:.5;cursor:default}
-        .city-card.coming-soon:hover{border-color:#2a2d3a;transform:none;box-shadow:none}
+        .city-card.planned{opacity:.8;cursor:default;border-style:dashed}
+        .city-card.planned:hover{border-color:#2a2d3a;transform:none;box-shadow:none}
+        .planned-note{font-size:.8rem;color:#94a3b8;margin-bottom:10px}
         .city-flag{font-size:2.4rem;margin-bottom:10px;line-height:1}
         .city-flag .fi{font-size:2.4rem;border-radius:6px}
         .city-name{font-size:1.15rem;font-weight:600;color:#f1f5f9;margin-bottom:3px}
@@ -125,7 +138,7 @@
         .tag-beach{background:#164e63;color:#22d3ee}
         .badge{position:absolute;top:12px;right:12px;font-size:.68rem;padding:3px 10px;border-radius:10px;font-weight:600}
         .badge-live{background:#064e3b;color:#6ee7b7}
-        .badge-soon{background:#2a2d3a;color:#64748b}
+        .badge-planned{background:#2a2d3a;color:#cbd5e1}
         .badge-guide{background:#064e3b;color:#6ee7b7}
         .badge-data{background:#1e3a5f;color:#60a5fa}
         .city-card.data-ready{cursor:default}
@@ -212,7 +225,7 @@
     <div class="section-header">
         <h2>Where Bea has been 🌍</h2>
         <p><span data-travel-stat="countries">76</span> countries + <span data-travel-stat="territories">6</span> territories = <span data-travel-stat="destinations">82</span> destinations across <span data-travel-stat="regions">8</span> regions</p>
-        <p>Click a region to see its countries and territories.</p>
+        <p>Click a region to see its countries and territories. Places with a city guide show a link to it.</p>
         <p class="counting-note">Personal travel count: England and Scotland count separately. Country and territory groupings follow Bea's travel list, not a sovereign-state tally.</p>
     </div>
     <div class="region-grid" id="region-grid"></div>
@@ -221,7 +234,7 @@
 <section class="reveal">
     <div class="section-header">
         <h2>City Guides ✈️</h2>
-        <p>Click any live city to explore its interactive guide</p>
+        <p>Click a city to open its interactive guide. Planned guides have no date yet.</p>
     </div>
     <div class="search-section">
         <input type="text" class="search-box" id="search" placeholder="Search cities... (Seoul, Tokyo, Paris)" oninput="filterCities()">
@@ -267,6 +280,24 @@
 <script src="map.js"></script>
 <script src="travel-data.js"></script>
 <script>
+/* Guide links shared by the region lists and the map popups */
+function renderGuideLinks(guides){
+    return guides.map(function(guide){
+        return'<a class="place-guide-link" href="'+escapeHtml(guide.u)+'">'+escapeHtml(guide.n)+' guide</a>';
+    }).join('');
+}
+
+function guideTooltip(place,region,guides){
+    var hint=guides.length?'<br>Click or tap the pin for the '+(guides.length===1?'city guide':'city guides'):'';
+    return'<b>'+escapeHtml(place[0])+'</b> <span style="color:'+region.color+';">('+escapeHtml(region.name)+')</span>'+hint;
+}
+
+function guidePopup(place,region,guides){
+    return'<div class="pin-popup"><span class="pin-popup-name">'+escapeHtml(place[0])+'</span>'
+        +'<span class="pin-popup-region">'+escapeHtml(region.name)+'</span>'
+        +'<span class="place-guides">'+renderGuideLinks(guides)+'</span></div>';
+}
+
 /* Initialize Leaflet map */
 function initializeMap(){
     if(typeof L==='undefined'){
@@ -278,11 +309,18 @@ function initializeMap(){
 
     travelRegions.forEach(function(region){
         getRegionPlaces(region).forEach(function(place){
-            L.circleMarker([place[1],place[2]],{
-                radius:6,fillColor:region.color,color:region.color,weight:1,opacity:.8,fillOpacity:.6
-            }).bindTooltip('<b>'+place[0]+'</b> <span style="color:'+region.color+';">('+region.name+')</span>',{
+            var guides=getPlaceGuides(place[0]);
+            var marker=L.circleMarker([place[1],place[2]],{
+                radius:guides.length?7:6,fillColor:region.color,
+                color:guides.length?'#f1f5f9':region.color,weight:guides.length?2:1,opacity:.8,fillOpacity:.6
+            }).bindTooltip(guideTooltip(place,region,guides),{
                 className:'dark-tooltip'
             }).addTo(map);
+            marker.getElement().setAttribute('data-place',place[0]);
+            if(guides.length){
+                marker.bindPopup(guidePopup(place,region,guides),{className:'guide-popup'});
+                marker.on('popupopen',function(){marker.closeTooltip()});
+            }
         });
     });
 
@@ -291,7 +329,7 @@ function initializeMap(){
         var div=L.DomUtil.create('div','map-legend');
         div.innerHTML=travelRegions.map(function(region){
             return'<span class="legend-dot" style="background:'+region.color+'"></span>'+region.name;
-        }).join('<br>');
+        }).join('<br>')+'<br><span class="legend-dot legend-guide"></span>Has a city guide';
         return div;
     };
     legend.addTo(map);
@@ -310,63 +348,37 @@ document.getElementById('region-grid').innerHTML=travelRegions.map(function(regi
         +'<ul class="region-places" tabindex="0" aria-label="'+region.name+' destinations">'
         +places.map(function(place){
             var label=region.territories.includes(place)?' <span class="territory-label">(territory)</span>':'';
-            return'<li><span class="place-name">'+place[0]+'</span>'+label+'</li>';
+            var guides=getPlaceGuides(place[0]);
+            var links=guides.length?'<span class="place-guides">'+renderGuideLinks(guides)+'</span>':'';
+            return'<li><span class="place-name">'+escapeHtml(place[0])+'</span>'+label+links+'</li>';
         }).join('')
         +'</ul></details>';
 }).join('');
 
-/* City guide cards */
-var cities=[
-    {n:"Seoul",co:"South Korea",f:"kr",u:"seoul-guide.html",live:2,t:["food","culture","nightlife","shopping"]},
-    {n:"Tokyo",co:"Japan",f:"jp",u:"tokyo-guide.html",live:2,t:["food","culture","nightlife","shopping"]},
-    {n:"Paris",co:"France",f:"fr",u:"paris-guide.html",live:2,t:["food","culture","shopping"]},
-    {n:"London",co:"United Kingdom",f:"gb",u:"london-guide.html",live:2,t:["culture","nightlife","shopping"]},
-    {n:"New York",co:"United States",f:"us",u:"new-york-guide.html",live:2,t:["food","culture","nightlife","shopping"]},
-    {n:"Bangkok",co:"Thailand",f:"th",u:"bangkok-guide.html",live:2,t:["food","culture","nightlife"]},
-    {n:"Dubai",co:"UAE",f:"ae",u:"dubai-guide.html",live:2,t:["shopping","culture"]},
-    {n:"Singapore",co:"Singapore",f:"sg",u:"singapore-guide.html",live:2,t:["food","culture","shopping"]},
-    {n:"Istanbul",co:"Turkey",f:"tr",u:"istanbul-guide.html",live:2,t:["food","culture"]},
-    {n:"Barcelona",co:"Spain",f:"es",u:"barcelona-guide.html",live:2,t:["food","culture","nightlife","nature"]},
-    {n:"Rome",co:"Italy",f:"it",u:"rome-guide.html",live:2,t:["food","culture"]},
-    {n:"Amsterdam",co:"Netherlands",f:"nl",u:"amsterdam-guide.html",live:2,t:["culture","nightlife","nature"]},
-    {n:"Prague",co:"Czech Republic",f:"cz",u:"prague-guide.html",live:2,t:["culture","nightlife"]},
-    {n:"Lisbon",co:"Portugal",f:"pt",u:"lisbon-guide.html",live:2,t:["food","culture","nightlife","nature"]},
-    {n:"Bali",co:"Indonesia",f:"id",u:"bali-guide.html",live:2,t:["nature","culture","food","beach"]},
-    {n:"Sydney",co:"Australia",f:"au",u:"sydney-guide.html",live:2,t:["nature","food","culture"]},
-    {n:"Mexico City",co:"Mexico",f:"mx",u:"mexico-city-guide.html",live:2,t:["food","culture","nightlife"]},
-    {n:"Reykjavik",co:"Iceland",f:"is",u:"reykjavik-guide.html",live:2,t:["nature","culture"]},
-    {n:"Bora Bora",co:"French Polynesia",f:"pf",u:"bora-bora-guide.html",live:2,t:["nature","beach"]},
-    {n:"Fiji",co:"Fiji",f:"fj",u:"fiji-guide.html",live:2,t:["nature","beach"]},
-    {n:"Seychelles",co:"Seychelles",f:"sc",u:"seychelles-guide.html",live:2,t:["nature","beach"]},
-    {n:"Mauritius",co:"Mauritius",f:"mu",u:"mauritius-guide.html",live:2,t:["nature","beach"]},
-    {n:"Bucheon",co:"South Korea",f:"kr",u:"bucheon-guide.html",live:2,t:["food","culture","nature"]},
-    {n:"Marrakech",co:"Morocco",f:"ma",u:null,live:0,t:["food","culture","shopping"]},
-    {n:"Kyoto",co:"Japan",f:"jp",u:null,live:0,t:["culture","nature","food"]},
-    {n:"Cape Town",co:"South Africa",f:"za",u:null,live:0,t:["nature","food","culture"]}
-];
-
+/* City guide cards: cityGuides lives in travel-data.js */
 function renderCities(filter){
     var grid=document.getElementById('city-grid');
     var f=(filter||'').toLowerCase();
-    var list=f?cities.filter(function(c){
+    var list=f?cityGuides.filter(function(c){
         return c.n.toLowerCase().indexOf(f)>-1||c.co.toLowerCase().indexOf(f)>-1||c.t.some(function(t){return t.indexOf(f)>-1});
-    }):cities;
+    }):cityGuides;
     grid.innerHTML=list.map(function(c){
         var tags=c.t.map(function(t){return'<span class="tag tag-'+t+'">'+t+'</span>'}).join('');
         var flag='<span class="fi fi-'+c.f+' fis"></span>';
+        var details='<div class="city-flag">'+flag+'</div><div class="city-name">'+escapeHtml(c.n)+'</div><div class="city-country">'+escapeHtml(c.co)+'</div>';
         if(c.live===2){
-            return'<a href="'+c.u+'" class="city-card">'+
+            return'<a href="'+escapeHtml(c.u)+'" class="city-card">'+
                 '<span class="badge badge-guide">GUIDE</span>'+
-                '<div class="city-flag">'+flag+'</div><div class="city-name">'+c.n+'</div><div class="city-country">'+c.co+'</div><div class="city-tags">'+tags+'</div></a>';
+                details+'<div class="city-tags">'+tags+'</div></a>';
         }
         if(c.live===1){
             return'<div class="city-card data-ready">'+
                 '<span class="badge badge-data">DATA READY</span>'+
-                '<div class="city-flag">'+flag+'</div><div class="city-name">'+c.n+'</div><div class="city-country">'+c.co+'</div><div class="city-tags">'+tags+'</div></div>';
+                details+'<div class="city-tags">'+tags+'</div></div>';
         }
-        return'<div class="city-card coming-soon">'+
-            '<span class="badge badge-soon">COMING SOON</span>'+
-            '<div class="city-flag">'+flag+'</div><div class="city-name">'+c.n+'</div><div class="city-country">'+c.co+'</div><div class="city-tags">'+tags+'</div></div>';
+        return'<div class="city-card planned">'+
+            '<span class="badge badge-planned">PLANNED</span>'+
+            details+'<p class="planned-note">Guide planned. No date yet.</p><div class="city-tags">'+tags+'</div></div>';
     }).join('');
 }
 function filterCities(){renderCities(document.getElementById('search').value)}
