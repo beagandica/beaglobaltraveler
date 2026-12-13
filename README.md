@@ -39,8 +39,14 @@ Or use the commands:
 ```bash
 python -m src.main explore seoul --vibe food --count 3
 python -m src.main explore bucheon --vibe culture
+python -m src.main explore "mexico city" --vibe chill
 python -m src.main cities
 ```
+
+Vibes work for every city.
+`food` and `nightlife` use the matching guide section.
+`culture` and `chill` match category words, such as "History" or "Views".
+Some picks, such as "Adventure" or "Shopping", only show without a vibe.
 
 ## Adding a city
 

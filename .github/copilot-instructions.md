@@ -12,15 +12,16 @@ The project is designed to be extensible: each city is a self-contained data mod
 - **Framework**: CLI-based (argparse), with optional FastAPI layer later
 - **Storage**: Markdown reference files per city in `.github/skills/`
 - **Testing**: pytest
-- **Linting**: ruff (configured in pyproject.toml)
 
 ## Build and run commands
 
-```
-pip install -r requirements.txt    # Install dependencies
-python src/main.py --city seoul    # Run the planner
-pytest tests/ -v                   # Run all tests
-ruff check src/ tests/             # Run linter
+```powershell
+pip install -r requirements-dev.txt               # Install app and test dependencies
+python -m playwright install chromium             # Browser for the website tests
+python -m src.main explore seoul --vibe food      # Get picks for a city
+python -m src.main explore "mexico city"          # City names can have spaces
+python -m src.main cities                         # List available cities
+python -m pytest tests -q                         # Run all tests
 ```
 
 ## Project structure
