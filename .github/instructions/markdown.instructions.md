@@ -12,3 +12,4 @@ applyTo: "**/*.md"
 - Include at least one local phrase (with translation) per document
 - Use emoji sparingly but consistently: 📍 for places, 🍜 for food, 🚇 for transit, 💰 for budget
 - No HTML tags in markdown, use markdown equivalents
+- No em dashes. Use a period, comma or colon instead

@@ -58,9 +58,9 @@ Bali is not one place but a whole island of contrasts: spiritual temples draped 
 | Sundays Beach Club | Beach club | Ungasan | $$-$$$ | Half day | Hidden white-sand cove below the Ungasan cliffs (inclinator down). Snorkel gear, kayaks, beach bonfire at sunset. |
 | Devil's Tear | Nature | Nusa Lembongan | Free | 1-2 hours | Lembongan's signature cliff blowhole: waves explode through the rocks just before sunset. Pair with Dream Beach next door. |
 | Kelingking Beach | Beach | Nusa Penida | $ | 2-4 hours | The T-Rex shaped cliff: Bali's most-photographed coastline. The viewpoint is free; the brutal staircase down to the sand takes ~1 hour each way. |
-| Gili Trawangan | Beach | Gili Islands, Lombok | $$ | 1-2 days | The biggest, busiest Gili. No cars, no motorbikes — just bikes and cidomo carts. Sunset on the west side, night market on the east. |
+| Gili Trawangan | Beach | Gili Islands, Lombok | $$ | 1-2 days | The biggest, busiest Gili. No cars, no motorbikes. Only bikes and cidomo carts. Sunset on the west side, night market on the east. |
 | Gili Meno | Beach | Gili Islands, Lombok | $ | Day trip | The quietest of the three Gilis. Salt lake in the middle, the famous underwater statues offshore, barely any nightlife. Honeymoon island. |
-| Gili Meno Turtle Point & Statues | Snorkel | Gili Islands, Lombok | $ | 2-3 hours | Snorkel off Meno's west side to see green sea turtles and Jason deCaires Taylor's 'Nest' — a ring of 48 underwater human statues being colonized by coral. |
+| Gili Meno Turtle Point & Statues | Snorkel | Gili Islands, Lombok | $ | 2-3 hours | Snorkel off Meno's west side to see green sea turtles and Jason deCaires Taylor's 'Nest', a ring of 48 underwater human statues being colonized by coral. |
 | Gili Air | Beach | Gili Islands, Lombok | $-$$ | 1-2 days | Goldilocks Gili: sleepy enough to feel remote, alive enough for beach bars and yoga. Best snorkeling straight off the east beach. |
 
 ## Nightlife
