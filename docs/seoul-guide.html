@@ -349,6 +349,25 @@
             color: #64748b;
         }
 
+        /* Bea's tips */
+        .tips-list {
+            list-style: none;
+            max-width: 800px;
+            margin: 0 auto;
+            display: grid;
+            gap: 12px;
+        }
+        .tip {
+            background: #1a1d2e;
+            border: 1px solid #2a2d3a;
+            border-radius: 12px;
+            padding: 16px 20px;
+            color: #e4e4e7;
+            font-size: 0.95rem;
+            overflow-wrap: anywhere;
+        }
+        .tip .card-tag { margin-right: 6px; }
+
         /* Footer */
         .footer {
             text-align: center;
@@ -407,6 +426,7 @@
     <button onclick="showSection('food')">🍜 Food</button>
     <button onclick="showSection('landmarks')">🏛️ Landmarks</button>
     <button onclick="showSection('nightlife')">🌙 Nightlife</button>
+    <button onclick="showSection('tips')">💡 Bea's Tips</button>
     <button onclick="showSection('itinerary')">📅 Itinerary</button>
     <button onclick="showSection('phrases')">💬 Phrases</button>
 </div>
@@ -445,6 +465,19 @@
 <div id="sec-nightlife" class="section">
     <h2 class="section-title">🌙 After Dark</h2>
     <div class="cards" id="nightlife-cards"></div>
+</div>
+
+<!-- Bea's Tips Section -->
+<div id="sec-tips" class="section">
+    <h2 class="section-title">💡 Bea's Tips</h2>
+    <p style="text-align:center; color:#94a3b8; margin-bottom:24px;">Short, practical tips for your Seoul trip</p>
+    <ul class="tips-list">
+        <li class="tip"><span class="card-tag culture">From Bea</span> Treat yourself to a hair or face treatment in Seoul. It will not disappoint :)</li>
+        <li class="tip">🚇 Get a T-money card at any convenience store. It works on the subway, buses and taxis.</li>
+        <li class="tip">🗺️ Download Naver Map or KakaoMap. Google Maps is unreliable in Korea.</li>
+        <li class="tip">💵 Carry some cash. Many markets and traditional spots are cash only.</li>
+        <li class="tip">🕛 Plan meals around local hours: lunch is 12 to 1 PM and dinner is 6 to 8 PM. Outside these hours, many restaurants are closed or quiet.</li>
+    </ul>
 </div>
 
 <!-- Itinerary Section -->
