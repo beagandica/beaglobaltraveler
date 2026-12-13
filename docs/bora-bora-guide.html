@@ -474,6 +474,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="map.js"></script>
+<script src="directions.js"></script>
 <script>
 // ============================================================
 // DATA
@@ -501,7 +502,7 @@ const landmarkData = [
     { name: "Marae Temples", cat: "Culture", hood: "Faanui", budget: "Free", time: "1 hour", desc: "Ancient Polynesian temple platforms. Quiet, spiritual, and a reminder of Bora Bora before the resorts.", lat: -16.4850, lng: -151.7500, emoji: "🏛️" },
     { name: "Moorea Day Trip", cat: "Day trip", hood: "Moorea", budget: "$$$", time: "Full day", desc: "Fly or ferry to Moorea for hiking, snorkeling with rays, and pineapple tasting. More rugged than Bora Bora.", lat: -17.5348, lng: -149.8322, emoji: "🏔️" },
     { name: "Sunset Cruise", cat: "Scenic", hood: "Lagoon", budget: "$$-$$$", time: "2 hours", desc: "Champagne catamaran cruise as the sun sets behind Mount Otemanu. Peak romance.", lat: -16.5100, lng: -151.7400, emoji: "🌅" },
-    { name: "Scuba Diving", cat: "Adventure", hood: "Outer reef", budget: "$$$", time: "Half day", desc: "Manta rays, reef sharks, Napoleon wrasse, and vibrant coral. Multiple dive operators on the island.", lat: -16.5200, lng: -151.7150, emoji: "🐙" }
+    { name: "Scuba Diving", cat: "Adventure", hood: "Outer reef", budget: "$$$", time: "Half day", desc: "Manta rays, reef sharks, Napoleon wrasse, and vibrant coral. Multiple dive operators on the island.", lat: -16.5200, lng: -151.7150, directions: false, emoji: "🐙" }
 ];
 
 const nightlifeData = [

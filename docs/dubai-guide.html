@@ -163,6 +163,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="map.js"></script>
+<script src="directions.js"></script>
 <script>
     // ========== DATA ==========
     const foodData = [
@@ -183,7 +184,7 @@
         { name: "Dubai Mall", cat: "Shopping", hood: "Downtown", budget: "Free", time: "3-4 hours", desc: "Over 1,200 shops plus an aquarium, ice rink, and dinosaur skeleton. The Dubai Fountain show outside is free.", lat: 25.1985, lng: 55.2796, emoji: "🛍️" },
         { name: "Dubai Creek & Abra Ride", cat: "Culture", hood: "Deira", budget: "$", time: "1-2 hours", desc: "Take a traditional wooden abra boat across the creek for 1 AED. Connects the Gold Souk to the Textile Souk.", lat: 25.2640, lng: 55.3045, emoji: "🚤" },
         { name: "Gold Souk", cat: "Shopping", hood: "Deira", budget: "Free", time: "1 hour", desc: "Hundreds of shops selling gold jewelry. Window shopping is free, bargaining is expected if buying.", lat: 25.2690, lng: 55.2980, emoji: "✨" },
-        { name: "Desert Safari", cat: "Adventure", hood: "Outside Dubai", budget: "$$-$$$", time: "Half day", desc: "Dune bashing, camel rides, BBQ dinner under the stars. Every hotel can arrange it. Go for the sunset.", lat: 25.0500, lng: 55.4000, emoji: "🐫" },
+        { name: "Desert Safari", cat: "Adventure", hood: "Outside Dubai", budget: "$$-$$$", time: "Half day", desc: "Dune bashing, camel rides, BBQ dinner under the stars. Every hotel can arrange it. Go for the sunset.", lat: 25.0500, lng: 55.4000, directions: false, emoji: "🐫" },
         { name: "Alserkal Avenue", cat: "Art", hood: "Al Quoz", budget: "Free", time: "2-3 hours", desc: "Dubai's art district in converted warehouses. Galleries, coffee shops, indie cinema. Unexpected and cool.", lat: 25.1440, lng: 55.2280, emoji: "🎨" },
         { name: "Ain Dubai (Dubai Eye)", cat: "Views", hood: "JBR", budget: "$$$", time: "1 hour", desc: "The world's largest observation wheel. 250 meters high with views of Palm Jumeirah and the skyline.", lat: 25.0797, lng: 55.1300, emoji: "🎡" },
         { name: "Museum of the Future", cat: "Culture", hood: "Trade Centre", budget: "$$", time: "2 hours", desc: "The stunning torus-shaped building is an attraction itself. Inside, immersive exhibits about future technologies.", lat: 25.2187, lng: 55.2803, emoji: "🔮" },

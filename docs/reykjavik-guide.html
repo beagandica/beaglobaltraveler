@@ -472,6 +472,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="map.js"></script>
+<script src="directions.js"></script>
 <script>
 // ============================================================
 // DATA
@@ -492,8 +493,8 @@ const foodData = [
 const landmarkData = [
     { name: "Hallgrimskirkja", cat: "Culture", hood: "101 Downtown", budget: "$", time: "30 min-1 hour", desc: "Iceland's iconic church with a tower observation deck. Basalt column design inspired by volcanic landscapes.", lat: 64.1418, lng: -21.9268, emoji: "⛪" },
     { name: "Blue Lagoon", cat: "Geothermal", hood: "Reykjanes (40 min)", budget: "$$$", time: "2-3 hours", desc: "The iconic milky-blue geothermal pool. Book months ahead. The Silica Hotel premium package includes private lagoon.", lat: 63.8803, lng: -22.4495, emoji: "♨️" },
-    { name: "Golden Circle", cat: "Nature", hood: "South Iceland", budget: "$$", time: "Full day", desc: "Thingvellir (tectonic plates), Geysir (geothermal area), Gullfoss (waterfall). The essential Iceland day trip.", lat: 64.2559, lng: -21.1302, emoji: "🌋" },
-    { name: "Northern Lights", cat: "Nature", hood: "Outside city", budget: "Free-$$$", time: "Evening (Sep-Mar)", desc: "Drive 30 minutes from city lights. Tours are convenient but self-driving gives flexibility. Check aurora forecast.", lat: 64.1466, lng: -21.9000, emoji: "🌌" },
+    { name: "Golden Circle", cat: "Nature", hood: "South Iceland", budget: "$$", time: "Full day", desc: "Thingvellir (tectonic plates), Geysir (geothermal area), Gullfoss (waterfall). The essential Iceland day trip.", lat: 64.2559, lng: -21.1302, directions: false, emoji: "🌋" },
+    { name: "Northern Lights", cat: "Nature", hood: "Outside city", budget: "Free-$$$", time: "Evening (Sep-Mar)", desc: "Drive 30 minutes from city lights. Tours are convenient but self-driving gives flexibility. Check aurora forecast.", lat: 64.1466, lng: -21.9000, directions: false, emoji: "🌌" },
     { name: "Harpa Concert Hall", cat: "Architecture", hood: "Old Harbour", budget: "Free-$$", time: "30 min-1 hour", desc: "Stunning glass building on the waterfront. Free to walk through the lobby. Check for concerts.", lat: 64.1509, lng: -21.9544, emoji: "🎵" },
     { name: "Sky Lagoon", cat: "Geothermal", hood: "Kopavogur", budget: "$$$", time: "2-3 hours", desc: "Newer, less crowded alternative to Blue Lagoon. Ocean-view infinity pool with a 7-step spa ritual.", lat: 64.1160, lng: -21.9980, emoji: "🌊" },
     { name: "Whale Watching", cat: "Nature", hood: "Old Harbour", budget: "$$$", time: "3 hours", desc: "Humpback whales, dolphins, and puffins (summer). Several operators from the old harbor.", lat: 64.1520, lng: -21.9450, emoji: "🐋" },

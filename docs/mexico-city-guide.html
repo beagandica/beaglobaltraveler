@@ -472,12 +472,13 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="map.js"></script>
+<script src="directions.js"></script>
 <script>
 // ============================================================
 // DATA
 // ============================================================
 const foodData = [
-    { name: "Tacos El Califa de Leon", cat: "Tacos", hood: "Centro", budget: "$", desc: "Michelin-starred street tacos. Bistec and costilla on a hot griddle, served on fresh tortillas. Simple perfection.", mustOrder: "Taco de bistec, taco de costilla", lat: 19.4326, lng: -99.1332, emoji: "🌮" },
+    { name: "Tacos El Califa de Leon", cat: "Tacos", hood: "Centro", budget: "$", desc: "Michelin-starred street tacos. Bistec and costilla on a hot griddle, served on fresh tortillas. Simple perfection.", mustOrder: "Taco de bistec, taco de costilla", lat: 19.4326, lng: -99.1332, directions: false, emoji: "🌮" },
     { name: "Pujol", cat: "Fine dining", hood: "Polanco", budget: "$$$", desc: "Enrique Olvera's legendary restaurant. The mole madre (two moles, 1500+ days aging) is iconic. Book months ahead.", mustOrder: "Mole madre, taco omakase", lat: 19.4335, lng: -99.1956, emoji: "⭐" },
     { name: "El Moro Churreria", cat: "Churros", hood: "Centro Historico", budget: "$", desc: "Churros and hot chocolate since 1935. Open 24 hours, neon-lit, and absolutely perfect at 2 AM.", mustOrder: "Churros with chocolate espeso", lat: 19.4335, lng: -99.1380, emoji: "🍩" },
     { name: "Mercado Roma", cat: "Food hall", hood: "Roma Norte", budget: "$-$$", desc: "A curated food market with tacos, ramen, craft beer, and mezcal. Rooftop bar with city views.", mustOrder: "Tacos, craft mezcal, seasonal specials", lat: 19.4170, lng: -99.1620, emoji: "🏪" },

@@ -16,3 +16,44 @@
 .map-status[hidden] {
     display: none;
 }
+
+/* "Get directions" links added by directions.js. */
+.directions-link {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 6px 12px;
+    border: 1px solid #38bdf8;
+    border-radius: 999px;
+    color: #7dd3fc;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.directions-link::before {
+    content: "\27A4\00A0";
+}
+
+.directions-link:hover,
+.directions-link:focus-visible {
+    background: #38bdf8;
+    color: #0f1117;
+}
+
+.directions-link:focus-visible {
+    outline: 2px solid #f1f5f9;
+    outline-offset: 2px;
+}
+
+.directions-popup .directions-link {
+    margin-top: 8px;
+    border-color: #0369a1;
+    color: #0369a1;
+}
+
+.directions-popup .directions-link:hover,
+.directions-popup .directions-link:focus-visible {
+    background: #0369a1;
+    color: #ffffff;
+    outline-color: #0f1117;
+}

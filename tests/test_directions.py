@@ -1,0 +1,382 @@
+"""Regression coverage for "Get directions" links in the city guides."""
+
+import re
+from pathlib import Path
+from typing import Any
+from urllib.parse import parse_qs, urlparse
+
+import pytest
+from playwright.sync_api import Page, expect
+
+DOCS = Path(__file__).resolve().parents[1] / "docs"
+GUIDES = sorted(path.name for path in DOCS.glob("*-guide.html"))
+CARDS = "#food-cards .card, #landmark-cards .card"
+ALL = re.compile(r"^\s*All\s*$")
+
+# Recommendations that must not offer directions, and why:
+# many places (Multiple/Various), a route, a moving tour or cruise, a day trip,
+# or a pin the guide marks with directions: false.
+EXPECTED_SKIPPED: dict[str, set[str]] = {
+    "amsterdam-guide.html": {"Canal Cruise"},
+    "bali-guide.html": {"Nusa Penida Day Trip"},
+    "bangkok-guide.html": {"After You Dessert Cafe", "Chao Phraya River Boat Tour"},
+    "bora-bora-guide.html": {
+        "Overwater Bungalow Breakfast", "Lagoon Snorkeling Tour", "Jet Ski Lagoon Tour",
+        "Moorea Day Trip", "Sunset Cruise", "Scuba Diving",
+    },
+    "dubai-guide.html": {"Logma", "Operation Falafel", "Desert Safari", "Abu Dhabi Day Trip"},
+    "fiji-guide.html": {
+        "Lovo Feast (Traditional)", "Mamanuca Island Hopping", "Kava Ceremony", "Village Visit",
+    },
+    "istanbul-guide.html": {"Bosphorus Cruise", "Asian Side Ferry Crossing"},
+    "lisbon-guide.html": {"Tram 28", "Alfama Walking Tour", "Sintra Day Trip"},
+    "mauritius-guide.html": {
+        "Dholl Puri Street Vendors", "Gateaux Piments Vendors", "Catamaran Cruise",
+    },
+    "mexico-city-guide.html": {"Tacos El Califa de Leon", "El Hidalguense"},
+    "new-york-guide.html": {"Xi'an Famous Foods"},
+    "paris-guide.html": {"Seine River Cruise"},
+    "reykjavik-guide.html": {"Golden Circle", "Northern Lights"},
+    "seoul-guide.html": {"Isaac Toast", "DMZ / JSA Day Trip 판문점"},
+    "seychelles-guide.html": {"La Digue Bike Tour", "Giant Tortoise Sanctuary"},
+    "sydney-guide.html": {"Bondi to Coogee Coastal Walk", "Blue Mountains Day Trip"},
+}
+
+READ_CARDS = """(cards) => cards.map(card => {
+    const link = card.querySelector('a.directions-link');
+    return {
+        name: card.querySelector('.card-name').textContent.trim(),
+        links: card.querySelectorAll('a.directions-link').length,
+        href: link && link.getAttribute('href'), text: link && link.textContent,
+        label: link && link.getAttribute('aria-label'),
+        target: link && link.target, rel: link && link.rel,
+    };
+})"""
+
+READ_PINS = """() => Object.fromEntries(foodData.concat(landmarkData).map(item => [
+    new DOMParser().parseFromString(item.name, 'text/html').body.textContent.trim(),
+    [item.lat, item.lng],
+]))"""
+
+OPEN_POPUP = """name => {
+    const guideMap = (typeof map !== 'undefined' && map instanceof L.Map && map)
+        || window.cityMap || window.sgMap;
+    let found;
+    guideMap.eachLayer(layer => {
+        const popup = layer.getPopup && layer.getPopup();
+        const html = popup && popup.getContent();
+        if (typeof html === 'string' && html.includes(' ' + name + '</')) found = layer;
+    });
+    found.openPopup();
+    return true;
+}"""
+
+
+def _destination(href: str) -> str:
+    """Check a Google Maps directions URL and return its destination.
+
+    Args:
+        href: The link URL.
+    Returns:
+        The decoded destination parameter.
+    """
+    url = urlparse(href)
+    assert (url.scheme, url.netloc, url.path) == ("https", "www.google.com", "/maps/dir/")
+    query = parse_qs(url.query, strict_parsing=True)
+    assert set(query) == {"api", "destination"}, href
+    assert query["api"] == ["1"]
+    assert len(query["destination"]) == 1
+    return query["destination"][0]
+
+
+def _assert_points_to(href: str, pin: list[float]) -> None:
+    """Check that a directions link targets the exact map pin.
+
+    Args:
+        href: The link URL.
+        pin: The expected latitude and longitude.
+    Returns:
+        None.
+    """
+    lat, lng = (float(part) for part in _destination(href).split(","))
+    assert (lat, lng) == (float(pin[0]), float(pin[1]))
+
+
+def _assert_link_attributes(card: dict[str, Any]) -> None:
+    """Check that a card link is a clear, safe, normal link.
+
+    Args:
+        card: Card details read from the page.
+    Returns:
+        None.
+    """
+    assert card["links"] == 1, card["name"]
+    assert card["text"] == "Get directions"
+    assert card["label"] == f"Get directions to {card['name']}"
+    assert card["target"] == "_blank"
+    assert set(card["rel"].split()) == {"noopener", "noreferrer"}
+
+
+def _show_section(page: Page, label: str) -> None:
+    """Open a guide tab from the top navigation.
+
+    Args:
+        page: The browser page.
+        label: Visible text of the tab button.
+    Returns:
+        None.
+    """
+    page.locator(".nav button", has_text=label).click()
+
+
+def _evaluate(page: Page, script: str, arg: Any = None) -> Any:
+    """Run a helper from directions.js inside the page.
+
+    Args:
+        page: A page that has loaded a guide.
+        script: A JavaScript function expression.
+        arg: The argument for the function.
+    Returns:
+        The JSON value returned by the script.
+    """
+    return page.evaluate(script, arg)
+
+
+@pytest.fixture
+def seoul(page: Page, website_url: str) -> Page:
+    """Open the Seoul guide, which uses the template-string card template.
+
+    Args:
+        page: The isolated browser page.
+        website_url: The local website URL.
+    Returns:
+        The loaded page.
+    """
+    page.goto(f"{website_url}seoul-guide.html")
+    return page
+
+
+@pytest.mark.parametrize(
+    ("destination", "encoded"),
+    [
+        ("Café A&B #2, 1/2 Main St?", "Caf%C3%A9%20A%26B%20%232%2C%201%2F2%20Main%20St%3F"),
+        ("명동교자 = 10% off", "%EB%AA%85%EB%8F%99%EA%B5%90%EC%9E%90%20%3D%2010%25%20off"),
+    ],
+)
+def test_address_destination_is_url_encoded(seoul: Page, destination: str, encoded: str) -> None:
+    """Encode special characters so the address stays one destination value.
+
+    Args:
+        seoul: The loaded Seoul guide.
+        destination: A raw address with reserved characters.
+        encoded: The expected encoded query value.
+    Returns:
+        None.
+    """
+    href = _evaluate(seoul, "a => TravelDirections.directionsUrl({name: 'X', address: a})", destination)
+    assert href == f"https://www.google.com/maps/dir/?api=1&destination={encoded}"
+    assert _destination(href) == destination
+
+
+def test_coordinates_are_preferred_and_encoded(seoul: Page) -> None:
+    """Use the pin coordinates before an address, with the comma encoded.
+
+    Args:
+        seoul: The loaded Seoul guide.
+    Returns:
+        None.
+    """
+    item = {"name": "Pin", "lat": -33.8568, "lng": 151.2153, "address": "Somewhere else"}
+    href = _evaluate(seoul, "item => TravelDirections.directionsUrl(item)", item)
+    assert href == "https://www.google.com/maps/dir/?api=1&destination=-33.8568%2C151.2153"
+    _assert_points_to(href, [-33.8568, 151.2153])
+
+
+@pytest.mark.parametrize(
+    "item",
+    [
+        {"name": "No location"},
+        {"name": "Half pin", "lat": 37.5},
+        {"name": "Text pin", "lat": "37.5", "lng": "127"},
+        {"name": "Out of range", "lat": 95, "lng": 127},
+        {"name": "Null island", "lat": 0, "lng": 0},
+        {"name": "Blank address", "address": "   "},
+        {"name": "Chain", "hood": "Multiple", "lat": 37.5, "lng": 127},
+        {"name": "Feast", "hood": "Various resorts/villages", "lat": 37.5, "lng": 127},
+        {"name": "Ferry", "hood": "Eminonu to Kadikoy", "lat": 41, "lng": 29},
+        {"name": "Sintra Day Trip", "hood": "Sintra", "lat": 38.7, "lng": -9.3},
+        {"name": "Canal Cruise", "hood": "Central", "lat": 52.3, "lng": 4.8},
+        {"name": "Flagged", "lat": 64.1, "lng": -21.9, "directions": False},
+    ],
+)
+def test_missing_or_ambiguous_location_has_no_link(seoul: Page, item: dict[str, Any]) -> None:
+    """Never guess a destination when the location is missing or unclear.
+
+    Args:
+        seoul: The loaded Seoul guide.
+        item: A recommendation without one clear location.
+    Returns:
+        None.
+    """
+    result = _evaluate(seoul, """item => [
+        TravelDirections.destinationFor(item), TravelDirections.directionsUrl(item),
+        TravelDirections.createLink(item)]""", item)
+    assert result == [None, None, None]
+
+
+@pytest.mark.parametrize("filename", GUIDES)
+def test_guide_cards_link_to_their_own_pins(page: Page, website_url: str, filename: str) -> None:
+    """Give every clear recommendation one link to its own map pin.
+
+    Args:
+        page: The isolated browser page.
+        website_url: The local website URL.
+        filename: A city guide page.
+    Returns:
+        None.
+    """
+    errors: list[str] = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(f"{website_url}{filename}")
+    pins = page.evaluate(READ_PINS)
+    cards = page.locator(CARDS).evaluate_all(READ_CARDS)
+    assert len(cards) == page.evaluate("foodData.length + landmarkData.length")
+    skipped = {card["name"] for card in cards if not card["links"]}
+    assert skipped == EXPECTED_SKIPPED.get(filename, set())
+    for card in (card for card in cards if card["links"]):
+        _assert_link_attributes(card)
+        _assert_points_to(card["href"], pins[card["name"]])
+    expect(page.locator("#nightlife-cards a.directions-link")).to_have_count(0)
+    assert not errors, f"{filename}: {errors}"
+
+
+@pytest.mark.parametrize(
+    ("filename", "name", "linked"),
+    [
+        ("seoul-guide.html", "Gyeongbokgung Palace 경복궁", True),
+        ("seoul-guide.html", "Isaac Toast", False),
+        ("amsterdam-guide.html", "Rijksmuseum", True),
+        ("london-guide.html", "Borough Market", True),
+        ("paris-guide.html", "Louvre Museum", True),
+        ("paris-guide.html", "Seine River Cruise", False),
+        ("new-york-guide.html", "Katz's Delicatessen", True),
+        ("singapore-guide.html", "Maxwell Food Centre", True),
+        ("tokyo-guide.html", "Sushi Dai", True),
+        ("dubai-guide.html", "Burj Khalifa", True),
+        ("mauritius-guide.html", "Rhumerie de Chamarel Restaurant", True),
+        ("mauritius-guide.html", "Rhumerie de Chamarel", True),
+    ],
+)
+def test_map_popup_links(page: Page, website_url: str, filename: str, name: str, linked: bool) -> None:
+    """Add the same link to map popups across marker templates, only once.
+
+    Args:
+        page: The isolated browser page.
+        website_url: The local website URL.
+        filename: A city guide page.
+        name: The recommendation whose popup to open.
+        linked: Whether the recommendation should offer directions.
+    Returns:
+        None.
+    """
+    page.goto(f"{website_url}{filename}")
+    pins = page.evaluate(READ_PINS)
+    for _ in range(2):
+        page.evaluate(OPEN_POPUP, name)
+        page.evaluate("() => document.querySelector('.leaflet-popup-close-button').click()")
+    page.evaluate(OPEN_POPUP, name)
+    link = page.locator(".leaflet-popup-content a.directions-link")
+    expect(link).to_have_count(1 if linked else 0)
+    if linked:
+        expect(link).to_have_accessible_name(f"Get directions to {name}")
+        _assert_points_to(link.get_attribute("href") or "", pins[name])
+
+
+def test_marker_click_opens_popup_with_link(seoul: Page) -> None:
+    """Keep the normal marker click working and show the link in its popup.
+
+    Args:
+        seoul: The loaded Seoul guide.
+    Returns:
+        None.
+    """
+    seoul.evaluate("() => map.setView([foodData[0].lat, foodData[0].lng], 17, {animate: false})")
+    seoul.locator(".leaflet-marker-icon").first.click()
+    popup = seoul.locator(".leaflet-popup-content")
+    expect(popup).to_contain_text("Gwangjang Market")
+    link = popup.get_by_role("link", name="Get directions to Gwangjang Market 광장마켓")
+    expect(link).to_be_visible()
+    _assert_points_to(link.get_attribute("href") or "", [37.5701, 126.9996])
+
+
+def test_tokyo_filter_rerender_keeps_links(page: Page, website_url: str) -> None:
+    """Keep links on cards that a guide rebuilds when a filter changes.
+
+    Args:
+        page: The isolated browser page.
+        website_url: The local website URL.
+    Returns:
+        None.
+    """
+    page.goto(f"{website_url}tokyo-guide.html")
+    _show_section(page, "Food")
+    page.locator("#food-filters .filter-btn", has_text="Ramen").click()
+    cards = page.locator("#food-cards .card")
+    expect(cards).to_have_count(2)
+    expect(cards.locator("a.directions-link")).to_have_count(2)
+    page.locator("#food-filters .filter-btn", has_text=ALL).click()
+    expect(cards.locator("a.directions-link")).to_have_count(10)
+
+
+def test_budget_filter_hides_links_with_cards(seoul: Page) -> None:
+    """Keep budget filters working and hide links with their cards.
+
+    Args:
+        seoul: The loaded Seoul guide.
+    Returns:
+        None.
+    """
+    _show_section(seoul, "Food")
+    seoul.locator("#sec-food .filter-btn", has_text="$$$").click()
+    visible = seoul.locator("#food-cards .card:visible")
+    expect(visible).to_have_count(2)
+    expect(seoul.locator("#food-cards a.directions-link:visible")).to_have_count(2)
+    seoul.locator("#sec-food .filter-btn", has_text=ALL).click()
+    expect(seoul.locator("#food-cards .card:visible")).to_have_count(10)
+
+
+def test_category_filter_still_works(page: Page, website_url: str) -> None:
+    """Keep the category filter template working with links on cards.
+
+    Args:
+        page: The isolated browser page.
+        website_url: The local website URL.
+    Returns:
+        None.
+    """
+    page.goto(f"{website_url}london-guide.html")
+    _show_section(page, "Landmarks")
+    page.locator("#landmark-filters .filter-btn", has_text="Museum").click()
+    expect(page.locator("#landmark-cards .card:visible")).to_have_count(2)
+    expect(page.locator("#landmark-cards a.directions-link:visible")).to_have_count(2)
+
+
+def test_link_fits_card_on_mobile(page: Page, website_url: str) -> None:
+    """Show a tappable link inside the card on a small phone screen.
+
+    Args:
+        page: The isolated browser page.
+        website_url: The local website URL.
+    Returns:
+        None.
+    """
+    page.set_viewport_size({"width": 360, "height": 780})
+    page.goto(f"{website_url}seoul-guide.html")
+    _show_section(page, "Food")
+    link = page.get_by_role("link", name="Get directions to Gwangjang Market 광장마켓")
+    link.scroll_into_view_if_needed()
+    expect(link).to_be_visible()
+    card = page.locator("#food-cards .card").first.bounding_box()
+    box = link.bounding_box()
+    assert card and box and box["height"] >= 24
+    assert card["x"] <= box["x"] and box["x"] + box["width"] <= card["x"] + card["width"]
