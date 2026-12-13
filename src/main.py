@@ -56,6 +56,19 @@ def city_slug(city: str) -> str:
     return "-".join(city.strip().lower().replace("_", " ").split())
 
 
+def category_words(category: str) -> set[str]:
+    """Split a category into phrases and single words, e.g. "Historic pub/Bar".
+
+    Args:
+        category: Category text from a guide table.
+
+    Returns:
+        Lowercase phrases (split on "/") plus each word inside them.
+    """
+    phrases = {part.strip() for part in category.lower().split("/")}
+    return phrases | {word for phrase in phrases for word in phrase.split()}
+
+
 def matches_vibe(section: str, rec: Recommendation, vibe: str) -> bool:
     """Check whether a recommendation fits a vibe.
 
@@ -69,8 +82,7 @@ def matches_vibe(section: str, rec: Recommendation, vibe: str) -> bool:
     """
     if vibe in VIBE_SECTIONS:
         return section == VIBE_SECTIONS[vibe]
-    words = {part.strip() for part in rec.category.lower().split("/")}
-    return bool(words & VIBE_KEYWORDS.get(vibe, set()))
+    return bool(category_words(rec.category) & VIBE_KEYWORDS.get(vibe, set()))
 
 
 def load_picks(city_file: Path, vibe: str | None) -> list[Recommendation]:

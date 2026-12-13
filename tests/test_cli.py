@@ -46,6 +46,23 @@ def test_culture_and_chill_match_category_words() -> None:
     assert "Palacio de Bellas Artes" in culture
 
 
+@pytest.mark.parametrize(("city", "name"), [
+    ("fiji", "Resort Entertainment"),
+    ("london", "Ye Olde Cheshire Cheese"),
+])
+def test_culture_matches_words_inside_categories(city: str, name: str) -> None:
+    """Categories like "Cultural shows" or "Historic pub" match culture.
+
+    Args:
+        city: Guide file name.
+        name: Recommendation that should match.
+    Returns:
+        None.
+    """
+    picks = {rec.name for rec in load_picks(REFERENCES_DIR / f"{city}.md", "culture")}
+    assert name in picks
+
+
 @pytest.mark.parametrize("typed", ["Mexico City", "  mexico   city ", "MEXICO_CITY"])
 def test_city_names_with_spaces_find_the_guide(typed: str) -> None:
     """City names typed with spaces or underscores map to the guide file.
