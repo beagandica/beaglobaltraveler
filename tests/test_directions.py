@@ -12,6 +12,7 @@ DOCS = Path(__file__).resolve().parents[1] / "docs"
 GUIDES = sorted(path.name for path in DOCS.glob("*-guide.html"))
 CARDS = "#food-cards .card, #landmark-cards .card"
 ALL = re.compile(r"^\s*All\s*$")
+PIN = {"lat": 41.0165, "lng": 28.9701}
 
 # Recommendations that must not offer directions, and why:
 # many places (Multiple/Various), a route, a moving tour or cruise, a day trip,
@@ -42,18 +43,18 @@ EXPECTED_SKIPPED: dict[str, set[str]] = {
     "sydney-guide.html": {"Bondi to Coogee Coastal Walk", "Blue Mountains Day Trip"},
 }
 
-# Different recommendations that share one exact pin, so the pin is ambiguous.
+# Different linkable recommendations that share one exact pin, so the pin is ambiguous.
+# Items excluded above (like Dubai's Logma) do not knock out the place they share with.
 SHARED_PIN: dict[str, set[str]] = {
     "bora-bora-guide.html": {"Roulotte Matira", "Matira Beach"},
     "bucheon-guide.html": {
         "Sangdong Lake Park Cafes", "Sangdong Lake Park (상동호수공원)",
         "Cafe Manha (카페 만하)", "Korea Manhwa Museum (한국만화박물관)",
     },
-    "dubai-guide.html": {"Burj Khalifa"},
     "istanbul-guide.html": {"Pandeli", "Spice Bazaar (Misir Carsisi)"},
     "lisbon-guide.html": {"Landeau Chocolate", "LX Factory"},
     "mauritius-guide.html": {
-        "Port Louis Central Market (Bazaar)", "La Bonne Chute", "Seven Coloured Earths",
+        "La Bonne Chute", "Seven Coloured Earths",
         "Rhumerie de Chamarel Restaurant", "Rhumerie de Chamarel",
         "Le Morne Brabant", "Underwater Waterfall (Aerial View)",
     },
@@ -251,31 +252,34 @@ def test_missing_or_ambiguous_location_has_no_link(seoul: Page, item: dict[str, 
 @pytest.mark.parametrize(
     ("other", "linked"),
     [
-        ({"name": "Night Market", "lat": 41.0165, "lng": 28.9701}, False),
-        ({"name": "Night <b>Market</b>", "lat": 41.0165, "lng": 28.9701}, False),
-        ({"name": "Spice Bazaar", "lat": 41.0165, "lng": 28.9701}, True),
-        ({"name": "Spice <b>Bazaar</b>", "lat": 41.0165, "lng": 28.9701}, True),
-        ({"name": "Night Market", "lat": 41.0165, "lng": 28.97011}, True),
-        ({"name": "Night Market", "address": "Somewhere"}, True),
+        ({"name": "Night Market", **PIN}, [False, False]),
+        ({"name": "Night <b>Market</b>", **PIN}, [False, False]),
+        ({"name": "Spice Bazaar", **PIN}, [True, True]),
+        ({"name": "Spice <b>Bazaar</b>", **PIN}, [True, True]),
+        ({"name": "Night Market", "lat": 41.0165, "lng": 28.97011}, [True, True]),
+        ({"name": "Night Market", "address": "Somewhere"}, [True, True]),
+        ({"name": "Kebab Chain", "hood": "Multiple", **PIN}, [True, False]),
+        ({"name": "Bosphorus Cruise", **PIN}, [True, False]),
+        ({"name": "Flagged", "directions": False, **PIN}, [True, False]),
     ],
 )
-def test_shared_pin_is_ambiguous(seoul: Page, other: dict[str, Any], linked: bool) -> None:
-    """Drop the link when a different recommendation uses the exact same pin.
+def test_shared_pin_is_ambiguous(seoul: Page, other: dict[str, Any], linked: list[bool]) -> None:
+    """Drop both links when two different linkable places use the exact same pin.
 
     Args:
         seoul: The loaded Seoul guide.
         other: Another recommendation in the same guide.
-        linked: Whether the first recommendation should keep its link.
+        linked: Whether each of the two recommendations should get a link.
     Returns:
         None.
     """
-    item = {"name": "Spice Bazaar", "lat": 41.0165, "lng": 28.9701}
+    item = {"name": "Spice Bazaar", **PIN}
     hrefs = _evaluate(seoul, """([item, other]) => {
         const items = [item, other];
         return [TravelDirections.directionsUrl(item, items),
             TravelDirections.directionsUrl(other, items)];
     }""", [item, other])
-    assert [href is not None for href in hrefs] == [linked, linked]
+    assert [href is not None for href in hrefs] == linked
     assert hrefs[0] is None or _destination(hrefs[0]) == "41.0165,28.9701"
 
 
@@ -319,7 +323,7 @@ def test_guide_cards_link_to_their_own_pins(page: Page, website_url: str, filena
         ("tokyo-guide.html", "Senso-ji Temple", True),
         ("tokyo-guide.html", "Sushi Dai", False),
         ("dubai-guide.html", "Gold Souk", True),
-        ("dubai-guide.html", "Burj Khalifa", False),
+        ("dubai-guide.html", "Burj Khalifa", True),
         ("mauritius-guide.html", "Rhumerie de Chamarel Restaurant", False),
         ("mauritius-guide.html", "Rhumerie de Chamarel", False),
     ],

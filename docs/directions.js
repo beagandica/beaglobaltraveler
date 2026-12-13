@@ -8,8 +8,8 @@
  * - it has valid lat/lng (preferred) or an address field,
  * - its area (hood) does not say it is in many places or on a route,
  * - its name does not say it is a moving tour, cruise or day trip,
- * - no different food or landmark item in the guide uses the exact same pin,
- * - the guide did not set directions: false on the item.
+ * - the guide did not set directions: false on the item,
+ * - no other food or landmark item that passes the rules above uses the exact same pin.
  */
 var TravelDirections = (function() {
     var BASE_URL = 'https://www.google.com/maps/dir/?api=1';
@@ -20,12 +20,20 @@ var TravelDirections = (function() {
         return typeof value === 'number' && isFinite(value) && Math.abs(value) <= limit;
     }
 
-    /* Two different places on one pin means at least one pin is a placeholder. */
+    /* Items that the guide itself says are not one clear place. */
+    function isExcluded(item) {
+        return !item || item.directions === false ||
+            MANY_PLACES.test(item.hood || '') || NOT_ONE_PLACE.test(item.name || '');
+    }
+
+    /* Two different linkable places on one pin means at least one pin is a placeholder.
+     * Items already excluded for another reason do not count. */
     function sharesPin(item, items) {
         if (!isCoordinate(item.lat, 90) || !isCoordinate(item.lng, 180)) return false;
         for (var i = 0; i < (items || []).length; i++) {
             var other = items[i];
-            if (other && other !== item && other.lat === item.lat && other.lng === item.lng &&
+            if (other && other !== item && !isExcluded(other) &&
+                    other.lat === item.lat && other.lng === item.lng &&
                     plainText(other.name) !== plainText(item.name)) {
                 return true;
             }
@@ -34,9 +42,7 @@ var TravelDirections = (function() {
     }
 
     function destinationFor(item, items) {
-        if (!item || item.directions === false) return null;
-        if (MANY_PLACES.test(item.hood || '') || NOT_ONE_PLACE.test(item.name || '')) return null;
-        if (sharesPin(item, items)) return null;
+        if (isExcluded(item) || sharesPin(item, items)) return null;
         if (isCoordinate(item.lat, 90) && isCoordinate(item.lng, 180) && (item.lat !== 0 || item.lng !== 0)) {
             return item.lat + ',' + item.lng;
         }
